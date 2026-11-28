@@ -83,6 +83,15 @@ def run_tests(repo: TestRepo):
     repo.assert_not_in("Stash reference updated", output,
                        "no internal stash bookkeeping in the output")
 
+    # A stashed changelist is not unstashed onto the new branch while it
+    # has uncommitted changes, so that the two pieces of work do not mix
+    repo.run("git cl unstash feature-b")
+    repo.assert_exit_code(1, "unstash onto the new branch is refused")
+    repo.assert_in("which has uncommitted changes", repo.last_stderr,
+                   "the refusal says why")
+    repo.assert_in("git cl unstash feature-b --force", repo.last_stderr,
+                   "the way to unstash anyway is shown")
+
     # beta.txt should be clean (feature-b was stashed)
     content = repo.read_file("beta.txt")
     repo.assert_equal("beta", content,

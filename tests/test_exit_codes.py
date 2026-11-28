@@ -184,7 +184,7 @@ def run_tests(repo: TestRepo):
     repo.write_file("beta.txt", "beta v3")
 
     assert_error(repo, "git cl unstash docs",
-                 "Error: Working directory is not clean", "unstash docs")
+                 "which has uncommitted changes", "unstash docs")
     stash = repo.load_stash_json()
     repo.assert_true("docs" in stash, "docs is still stashed")
 

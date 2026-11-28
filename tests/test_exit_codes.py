@@ -151,8 +151,8 @@ def run_tests(repo: TestRepo):
     repo.assert_exit_code(0, "staging a changelist without tracked files")
     repo.assert_in("No tracked files with changes to stage",
                    repo.last_stdout, "message on stdout")
-    repo.assert_in("git add <file>", repo.last_stdout,
-                   "hint on adding untracked files to Git")
+    repo.assert_in("git add new.txt", repo.last_stdout,
+                   "hint names the untracked file to add to Git")
     repo.run("git cl delete only-new")
 
     repo.run("git cl prune --dry-run")

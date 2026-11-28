@@ -68,10 +68,12 @@ def run_tests(repo: TestRepo):
     output = repo.run("git cl branch feature")
     repo.assert_in("clean_b.txt", output,
                    "error message names the clean file")
-    repo.assert_in("clean", output,
+    repo.assert_in("(no changes)", output,
                    "error message explains the file has no changes")
-    repo.assert_in("git cl rm", output,
-                   "error message suggests 'git cl rm' cleanup")
+    repo.assert_in("git cl rm clean_b.txt", output,
+                   "error message gives the 'git cl rm' command")
+    repo.assert_in("Then run: git cl br feature", output,
+                   "the command to run afterwards is the one typed")
 
     # Nothing must have changed: no branch, no stashes, both
     # changelists still active, modifications still in place
@@ -151,8 +153,8 @@ def run_tests(repo: TestRepo):
     output = repo.run("git cl branch feature-a")
     repo.assert_in("staged", output,
                    "error message mentions staged files")
-    repo.assert_in("git cl unstage", output,
-                   "error message suggests 'git cl unstage'")
+    repo.assert_in("git cl unstage feature-a feature-b", output,
+                   "error message names the changelists to unstage")
     repo.assert_in("new_b.txt", output,
                    "error message names the staged file new_b.txt")
     repo.assert_in("src/new_a.txt", output,

@@ -228,7 +228,7 @@ You can pass one or more changelist names to show only those specific groups:
 git cl st docs tests
 ```
 
-This limits the output to the specified changelists. By default, unassigned files (those in 'No Changelist') are hidden in this mode.
+This limits the output to the specified changelists. By default, unassigned files (those in 'No Changelist') are hidden in this mode. A name that is not an active changelist, because of a typing mistake or because it is stashed, is reported with a warning.
 
 If you want to include unassigned files alongside named changelists, use the `--include-no-cl` flag:
 
@@ -947,7 +947,7 @@ You can disable colour output with:
 git cl status --no-color
 ```
 
-or set `NO_COLOR=1` in your environment.
+or set `NO_COLOR=1` in your environment. Colour is also off when the output goes to a pipe or a file, and in terminals that report `TERM=dumb`, such as the Emacs shell.
 
 See also: [Git status documentation](https://git-scm.com/docs/git-status)
 

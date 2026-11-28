@@ -305,7 +305,9 @@ def clutil_should_use_color(args) -> bool:
     Returns:
         bool: True if coloured output should be enabled, False otherwise.
     """
-    no_color_env = bool(os.environ.get('NO_COLOR'))
+    # Like Git, no colour for terminals that cannot show it (e.g. Emacs shell)
+    no_color_env = (bool(os.environ.get('NO_COLOR'))
+                    or os.environ.get('TERM') == 'dumb')
     is_tty = sys.stdout.isatty()
     return (not (args.no_color or no_color_env or not is_tty) and
             COLORAMA_AVAILABLE)
@@ -3624,7 +3626,7 @@ def cl_add(args: argparse.Namespace) -> bool:
 
     clutil_save(changelists)
     if files:
-        print(f"Added to '{args.name}': {files}")
+        print(f"Added to '{args.name}': {clutil_shell_paths(files, git_root)}")
     return not skipped
 
 
@@ -3765,6 +3767,15 @@ def cl_status(args: argparse.Namespace) -> bool:
         include_untracked=not args.no_untracked)
 
     use_color = clutil_should_use_color(args)
+
+    for name in sorted(selected_names or []):
+        if name not in changelists:
+            clutil_print_error(f"Warning: No active changelist '{name}'.")
+
+    if (selected_names is None and not changelists and not stashes
+            and not status_map and not args.no_untracked):
+        print("No changelists and no changes.")
+        return True
 
     # Show active changelists
     shown_any_active, assigned_files = clutil_show_active_changelists(

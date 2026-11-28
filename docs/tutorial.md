@@ -497,7 +497,7 @@ What happens under the hood:
 
 1. Saves (stashes) all active changelists.
 2. Creates and checks out the new branch.
-3. Restores only the chosen changelist on that branch — the other changelists remain stashed and can be restored with `git cl unstash` later.
+3. Restores only the chosen changelist on that branch — the other changelists remain stashed and can be restored with `git cl unstash` later ([How do I get my other changelists back?](#how-do-i-get-my-other-changelists-back-after-git-cl-branch)).
 
 Before it starts, `git cl branch` checks that every modified tracked file belongs to a changelist. Only files in changelists are stashed, so unassigned changes would stay in your working directory and be carried onto the new branch, mixing unrelated work into it. If any changes are not assigned to a changelist, it stops without changing anything. Add them to a changelist (or commit or discard them), then run the command again.
 
@@ -769,6 +769,18 @@ Use `git cl stash <name>`, then switch branches and [git cl unstash](#31-stash-a
 ### Why does git cl branch refuse to run?
 
 [git cl branch](#32-create-a-branch-from-a-changelist) stops if you have modified tracked files that are not in any changelist. It only stashes the files in changelists, so unassigned changes would be carried onto the new branch along with the changelist you chose. Untracked files outside any changelist do not stop it; they simply stay in your working directory. Run [git cl status](#22-view-status-by-changelist) to see what is listed under 'No Changelist', then add those files to a changelist, commit them, or discard them, and try again. It also stops if one of your changelists cannot be stashed; the message lists the files, and [Section 3.2](#32-create-a-branch-from-a-changelist) explains why.
+
+### How do I get my other changelists back after git cl branch?
+
+[git cl branch](#32-create-a-branch-from-a-changelist) leaves the other changelists stashed; `git cl status` lists them under 'Stashed Changelists'. To continue one of them where it came from, commit or stash the work on the new branch, switch back and unstash it:
+
+```
+git cl commit solver-opt -m "Optimise solver"   # or: git cl stash solver-opt
+git checkout main
+git cl unstash tests
+```
+
+On the branch a changelist was stashed from, `git cl unstash` works even if you have other changes there. Onto any other branch, including the new one, it refuses while that branch has uncommitted changes, so that the two pieces of work do not mix. If you want them together, use `git cl unstash <name> --force`.
 
 ### Why do git-cl commands refuse during a merge conflict?
 

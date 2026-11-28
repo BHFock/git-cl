@@ -556,8 +556,13 @@ def run_tests(repo: TestRepo):
     repo.assert_in("git add -N", repo.last_stderr, "branch names the reason")
 
     repo.run(["git", "rm", "--quiet", "--cached", "marked.txt"], check=True)
-    repo.run("git cl stash ordinary")
+    output = repo.run("git cl stash ordinary")
     repo.assert_exit_code(0, "stash works after unmarking the file")
+    repo.assert_in("Stashed changelist 'ordinary' from branch", output,
+                   "stash prints one summary line")
+    repo.assert_in("  other.txt", output, "and the stashed files")
+    repo.assert_not_in("Working directory is now clean", output,
+                       "no further commentary")
     repo.run("git cl unstash ordinary")
 
 

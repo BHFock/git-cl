@@ -390,7 +390,7 @@ def run_tests(repo: TestRepo):
     repo.run("git cl prune")
 
     output = repo.run("git cl stash wip")
-    repo.assert_in("Successfully stashed changelist 'wip'", output,
+    repo.assert_in("Stashed changelist 'wip'", output,
                    "stash succeeds after pruning")
 
     repo.run("git cl unstash wip --force")

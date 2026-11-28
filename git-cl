@@ -1796,13 +1796,6 @@ def clutil_stash_all_changelists(changelists: dict[str, list[str]],
             print("No active changelists found.")
         return 0, 0
 
-    # Get current branch for tracking
-    current_branch = clutil_get_current_branch()
-
-    if not quiet:
-        print(f"Stashing all active changelists from branch "
-              f"'{current_branch or 'detached HEAD'}':")
-
     success_count = 0
 
     # Sort changelists by name for predictable order
@@ -1812,9 +1805,6 @@ def clutil_stash_all_changelists(changelists: dict[str, list[str]],
     for cl_name, files in sorted_changelists:
         if not files:  # Skip empty changelists
             continue
-
-        if not quiet:
-            print(f"\n--- Stashing '{cl_name}' ---")
 
         # Create a temporary args object for individual stash
         temp_args = argparse.Namespace()
@@ -1835,13 +1825,9 @@ def clutil_stash_all_changelists(changelists: dict[str, list[str]],
                                   error)
             continue
 
-    if not quiet:
-        print(f"\nStashed {success_count}/{total} "
-              "changelists successfully.")
-        if success_count > 0:
-            print("Working directory should now be clean for branch operations.")
-            print("Use 'git cl unstash <changelist>' to restore individual "
-                  "changelists to feature branches.")
+    if not quiet and success_count < total:
+        clutil_print_error(f"Error: Only {success_count}/{total} changelists "
+                           "could be stashed.")
 
     return success_count, total
 
@@ -1967,8 +1953,7 @@ def clutil_categorize_files_for_stash(
 def clutil_report_stash_categorization(
     file_categories: dict[str, list[str]],
     unstashable_files: list[str],
-    name: str,
-    quiet: bool = False
+    name: str
 ) -> bool:
     """
     Report file categorization results and check if stash can proceed.
@@ -1977,24 +1962,10 @@ def clutil_report_stash_categorization(
         file_categories: Categorized files
         unstashable_files: List of unstashable files
         name: Changelist name
-        quiet: If True, suppress verbose output
 
     Returns:
         True if stash can proceed, False otherwise
     """
-    # Report what we found (unless in quiet mode)
-    if not quiet:
-        if file_categories['unstaged_changes']:
-            print(f"Files with unstaged changes: "
-                  f"{len(file_categories['unstaged_changes'])}")
-        if file_categories['staged_additions']:
-            print(f"Newly added files: "
-                  f"{len(file_categories['staged_additions'])}")
-        if file_categories['untracked']:
-            print(f"Untracked files: {len(file_categories['untracked'])}")
-        if file_categories['deleted_files']:
-            print(f"Deleted files: {len(file_categories['deleted_files'])}")
-
     # Check for unstashable files and report (always show errors)
     if unstashable_files:
         clutil_print_error(f"\nError: Cannot stash changelist '{name}' "
@@ -2031,8 +2002,7 @@ def clutil_report_stash_categorization(
 def clutil_prepare_files_for_git_stash(
     stashable_files: list[str],
     file_categories: dict[str, list[str]],
-    git_root: Path,
-    quiet: bool = False
+    git_root: Path
 ) -> tuple[list[str], list[str]]:
     """
     Prepare file paths for git stash command.
@@ -2041,7 +2011,6 @@ def clutil_prepare_files_for_git_stash(
         stashable_files: List of files to stash
         file_categories: Categorized files
         git_root: Git repository root
-        quiet: If True, suppress verbose output
 
     Returns:
         Tuple of (files_for_git, untracked_files_for_git)
@@ -2061,8 +2030,6 @@ def clutil_prepare_files_for_git_stash(
     # - they need to be added to git first for stashing
     untracked_files_for_git = []
     if file_categories['untracked']:
-        if not quiet:
-            print("Adding untracked files to git temporarily for stashing...")
         for stored_path in file_categories['untracked']:
             abs_path = clutil_resolve_file(git_root / stored_path)
             rel_to_cwd = _relpath(abs_path, Path.cwd().resolve())
@@ -2458,7 +2425,6 @@ def clutil_unstash_all_changelists(
         clutil_print_error("Switch to a branch first: git checkout -b <branch-name>")
         return 0, len(stashes)
 
-    print(f"Unstashing all changelists to branch '{current_branch}':")
     success_count = 0
 
     # Sort by timestamp (oldest first) for predictable order
@@ -2466,7 +2432,6 @@ def clutil_unstash_all_changelists(
     stash_items.sort(key=lambda x: x[1].get('timestamp', ''))
 
     for stash_name, _ in stash_items:
-        print(f"\n--- Unstashing '{stash_name}' ---")
         # Create a temporary args object for individual unstash
         temp_args = argparse.Namespace()
         temp_args.name = stash_name
@@ -2487,8 +2452,9 @@ def clutil_unstash_all_changelists(
                 f"Could not unstash changelist '{stash_name}'", error)
             continue
 
-    print(f"\nUnstashed {success_count}/{len(stash_items)} "
-          f"changelists successfully.")
+    if success_count < len(stash_items):
+        clutil_print_error(f"Error: Only {success_count}/{len(stash_items)} "
+                           "changelists could be unstashed.")
     return success_count, len(stash_items)
 
 
@@ -2580,12 +2546,14 @@ def clutil_check_branch_workflow(
             git_status = subprocess.run(status_cmd,
                                         capture_output=True, text=True, check=True)
             if git_status.stdout.strip():
-                return ("Error: Working directory is not clean on branch "
-                        f"'{current_branch}'\n"
-                        "The branch workflow works best with a clean working "
-                        "directory.\n"
-                        "Consider committing or stashing current changes first.\n"
-                        "Or use --force to unstash anyway: git cl unstash "
+                origin = (f"'{base_name}' was stashed on branch "
+                          f"'{source_branch}'; unstashing"
+                          if source_branch else "Unstashing")
+                return (f"Error: Cannot unstash '{base_name}' onto branch "
+                        f"'{current_branch}', which has uncommitted changes.\n"
+                        f"{origin} it here would mix both pieces of work.\n"
+                        f"Commit or stash the changes on '{current_branch}' "
+                        "first, or unstash anyway: git cl unstash "
                         f"{base_name} --force")
         except subprocess.CalledProcessError:
             pass  # git status failed, continue anyway
@@ -3002,7 +2970,6 @@ def clutil_prepare_stash_files(
 def clutil_print_stash_success(
     name: str,
     stashable_files: list[str],
-    file_categories: dict[str, list[str]],
     current_branch: Optional[str]
 ) -> None:
     """
@@ -3011,29 +2978,15 @@ def clutil_print_stash_success(
     Args:
         name: Changelist name
         stashable_files: List of files that were stashed
-        file_categories: Categorized files
         current_branch: Current Git branch
     """
-    success_msg = f"  Successfully stashed changelist '{name}'"
-    if current_branch:
-        success_msg += f" from branch '{current_branch}'"
-    print(success_msg)
-    print(f"  Stashed {clutil_plural(len(stashable_files), 'file')}:")
-
-    # Show breakdown of what was stashed
-    categories_to_show = {
-        'unstaged_changes': 'with unstaged changes',
-        'staged_additions': 'newly added',
-        'untracked': 'untracked',
-        'deleted_files': 'deleted'
-    }
-
-    for category_key, category_display in categories_to_show.items():
-        files_list = file_categories.get(category_key, [])
-        if files_list:
-            print(f"    {len(files_list)} {category_display}")
-
-    print("  Working directory is now clean for this changelist")
+    branch_info = f" from branch '{current_branch}'" if current_branch else ""
+    print(f"Stashed changelist '{name}'{branch_info} "
+          f"({clutil_plural(len(stashable_files), 'file')}):")
+    for file_path in stashable_files[:10]:
+        print(f"  {file_path}")
+    if len(stashable_files) > 10:
+        print(f"  ... and {clutil_plural(len(stashable_files) - 10, 'more file')}")
 
 
 def clutil_show_active_changelists(
@@ -4538,9 +4491,9 @@ def cl_stash(args: argparse.Namespace, quiet: bool = False) -> bool:
     )
     file_categories, stashable_files, unstashable_files = categorization
 
-    # Report categorization and check if we can proceed (suppress in quiet mode)
+    # Report categorization and check if we can proceed
     if not clutil_report_stash_categorization(file_categories,
-                                              unstashable_files, name, quiet=quiet):
+                                              unstashable_files, name):
         return False
 
     if not stashable_files:
@@ -4550,16 +4503,9 @@ def cl_stash(args: argparse.Namespace, quiet: bool = False) -> bool:
 
     # Prepare files for git stash command
     current_branch = clutil_get_current_branch()
-    if not quiet:
-        if current_branch:
-            branch_info = f" from branch '{current_branch}'"
-        else:
-            branch_info = " from detached HEAD"
-        print(f"\nStashing {clutil_plural(len(stashable_files), 'file')} "
-              f"from changelist '{name}'{branch_info}...")
 
     files_for_git, untracked_files_for_git = clutil_prepare_files_for_git_stash(
-        stashable_files, file_categories, git_root, quiet=quiet
+        stashable_files, file_categories, git_root
     )
 
     # Generate the unique stash message once and thread it through both the
@@ -4593,8 +4539,7 @@ def cl_stash(args: argparse.Namespace, quiet: bool = False) -> bool:
 
     # Success! Print appropriate message based on context
     if not quiet:
-        clutil_print_stash_success(name, stashable_files,
-                                   file_categories, current_branch)
+        clutil_print_stash_success(name, stashable_files, current_branch)
     return True
 
 

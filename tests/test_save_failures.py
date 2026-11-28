@@ -81,7 +81,7 @@ def run_tests(repo: TestRepo):
                    "failure reported on stderr")
     repo.assert_in("Your changes have been restored", repo.last_stderr,
                    "restoration reported")
-    repo.assert_not_in("Successfully stashed", repo.last_stdout,
+    repo.assert_not_in("Stashed changelist", repo.last_stdout,
                        "no success message")
 
     repo.assert_equal(status_before, repo.run("git status --porcelain"),

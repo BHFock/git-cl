@@ -149,6 +149,22 @@ Good to know:
 - The hook only acts on commits made outside git-cl. During [git cl commit](#25-commit-a-changelist), `git cl prune` does nothing, so a changelist committed with `--keep` is kept as usual.
 - Files you add to a changelist before editing them are removed by the next commit, because they have no changes yet. Leave the hook off if you plan changelists ahead like this.
 
+### Optional: Tab completion in bash
+
+[contrib/completion/git-cl.bash](https://github.com/BHFock/git-cl/blob/main/contrib/completion/git-cl.bash) completes the commands of `git cl`, their options, changelist names (active ones for `stash`, stashed ones for `unstash`) and branch names after `--from`. For file names, bash's usual file name completion applies. It builds on Git's own bash completion, which most Linux distributions load already.
+
+If your system has the bash-completion package, save the file under the name `git-cl` where it is loaded on first use:
+
+```
+mkdir -p ~/.local/share/bash-completion/completions
+curl -fsSL https://raw.githubusercontent.com/BHFock/git-cl/main/contrib/completion/git-cl.bash \
+     -o ~/.local/share/bash-completion/completions/git-cl
+```
+
+Otherwise, for example in Git Bash on Windows, save it anywhere and add `source /path/to/git-cl.bash` to your `~/.bashrc`, after the line that loads Git's completion. Open a new terminal, then try `git cl <Tab>`. To remove it, delete the file (and the `source` line).
+
+The file is not part of the PyPI package and has no version number; it is taken from `main`.
+
 
 [↑ Back to top](#git-cl-a-git-subcommand-for-changelist-management)
 

@@ -59,7 +59,8 @@ def run_tests(repo: TestRepo):
 
     output = repo.run("git cl add feature1 file1.txt file2.txt")
     repo.assert_exit_code(0, "git cl add should succeed")
-    repo.assert_in("Added to 'feature1'", output, "output confirms addition")
+    repo.assert_in("Added to 'feature1': file1.txt file2.txt", output,
+                   "output confirms addition, file names as in the shell")
 
     # Verify internal metadata
     cl = repo.load_cl_json()
@@ -277,6 +278,24 @@ def run_tests(repo: TestRepo):
     repo.assert_exit_code(0, "--all is still accepted")
 
     repo.run("git cl delete --all")
+
+    # =================================================================
+    # Test: Unknown names and an empty status say so
+    # =================================================================
+
+    repo.section("Unknown names and an empty status say so")
+
+    repo.run("git cl status nosuch")
+    repo.assert_exit_code(0, "status with an unknown name still succeeds")
+    repo.assert_in("Warning: No active changelist 'nosuch'.",
+                   repo.last_stderr, "the unknown name is reported")
+
+    repo.run("git add -A", check=True)
+    repo.run(["git", "commit", "--quiet", "-m", "Commit everything"],
+             check=True)
+    output = repo.run("git cl status")
+    repo.assert_in("No changelists and no changes.", output,
+                   "a clean repository is reported as such")
 
 
 # =================================================================

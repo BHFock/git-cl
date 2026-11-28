@@ -1285,10 +1285,12 @@ def clutil_hint_untracked(names: list[str],
                           changelists: dict[str, list[str]],
                           status_map: dict[str, str]) -> None:
     """Point out that untracked files of the changelists need 'git add'."""
-    if any(clutil_is_file_untracked_cached(path, status_map)
-           for name in names for path in changelists[name]):
-        print("Untracked files are left out until you add them to Git: "
-              "git add <file>")
+    untracked = [path for name in names for path in changelists[name]
+                 if clutil_is_file_untracked_cached(path, status_map)]
+    if untracked:
+        paths = clutil_shell_paths(untracked, clutil_get_git_root())
+        print(f"Untracked files are left out until you add them to Git: "
+              f"git add {paths}")
 
 
 def clutil_collect_changelist_files(
@@ -1979,8 +1981,7 @@ def clutil_report_stash_categorization(
                 clutil_print_error(f"    {file_path}")
 
         if file_categories['staged_modifications']:
-            clutil_print_error("  Files with only staged changes "
-                               "(use 'git stash --staged' manually if needed):")
+            clutil_print_error("  Files with only staged changes:")
             for file_path in file_categories['staged_modifications']:
                 clutil_print_error(f"    {file_path}")
 
@@ -1996,6 +1997,12 @@ def clutil_report_stash_categorization(
         clutil_print_error("  - has unstaged changes (modified or deleted)")
         clutil_print_error("  - is newly added to the index")
         clutil_print_error("  - is untracked")
+        if file_categories['staged_modifications']:
+            clutil_print_error(f"Unstage them first: git cl unstage {name}")
+        if file_categories['clean_files']:
+            clutil_print_error(
+                "Remove files without changes: git cl rm "
+                f"{clutil_shell_paths(file_categories['clean_files'], clutil_get_git_root())}")
         return False
 
     return True
@@ -3270,7 +3277,7 @@ def clutil_check_unassigned_changes(changelists: dict,
 def clutil_validate_changelists_stashable(
         changelists: dict[str, list[str]],
         git_root: Path,
-        status_map: dict[str, str]) -> dict[str, list[str]]:
+        status_map: dict[str, str]) -> dict[str, list[tuple[str, str]]]:
     """
     Pre-flight check that every changelist contains only stashable files.
 
@@ -3298,11 +3305,12 @@ def clutil_validate_changelists_stashable(
                     clutil_get_file_status_map()
 
     Returns:
-        Mapping of changelist name to a list of human-readable problem
-        descriptions. An empty dict means every changelist is fully
-        stashable and the branch workflow may proceed.
+        Mapping of changelist name to a list of (stored path, kind) pairs,
+        where kind is 'clean', 'staged-only', 'staged', 'other', or
+        'empty' (with an empty path). An empty dict means every changelist
+        is fully stashable and the branch workflow may proceed.
     """
-    problems: dict[str, list[str]] = {}
+    problems: dict[str, list[tuple[str, str]]] = {}
 
     active = {name: files for name, files in changelists.items() if files}
     multiple_changelists = len(active) > 1
@@ -3316,16 +3324,16 @@ def clutil_validate_changelists_stashable(
 
         messages = []
         for file_path in file_categories['clean_files']:
-            messages.append(f"{file_path} (clean - no changes to stash)")
+            messages.append((file_path, "clean"))
         for file_path in file_categories['staged_modifications']:
-            messages.append(f"{file_path} (only staged changes)")
+            messages.append((file_path, "staged-only"))
         known_unstashable = (set(file_categories['clean_files'])
                              | set(file_categories['staged_modifications']))
         for file_path in unstashable_files:
             if file_path not in known_unstashable:
-                messages.append(f"{file_path} (not stashable)")
+                messages.append((file_path, "other"))
         if not unstashable_files and not stashable_files:
-            messages.append("(changelist has no stashable changes)")
+            messages.append(("", "empty"))
 
         # Staged components leak into every pathspec stash created while
         # they sit in the index (git records the full index state). With
@@ -3337,14 +3345,49 @@ def clutil_validate_changelists_stashable(
                 status = status_map.get(rel, "  ")
                 if (status[0] not in (' ', '?')
                         and stored_path not in known_unstashable):
-                    messages.append(
-                        f"{stored_path} (staged - remove from index "
-                        "before stashing)")
+                    messages.append((stored_path, "staged"))
 
         if messages:
             problems[name] = messages
 
     return problems
+
+
+def clutil_report_branch_problems(
+        problems: dict[str, list[tuple[str, str]]],
+        status_map: dict[str, str], git_root: Path,
+        args: argparse.Namespace) -> None:
+    """Explain why 'git cl br' cannot stash every changelist, and what to do."""
+    reasons = {"clean": "no changes", "staged-only": "only staged changes",
+               "staged": "staged", "other": "not stashable"}
+    cwd = Path.cwd().resolve()
+    clutil_print_error("Error: Cannot create the branch: git cl br stashes every "
+                       "active changelist\nfirst, and these files cannot be "
+                       "stashed:")
+    for cl_name, entries in sorted(problems.items()):
+        clutil_print_error(f"  {cl_name}:")
+        for path, kind in entries:
+            if kind == "empty":
+                clutil_print_error("    (no changes to stash)")
+                continue
+            clutil_print_error(f"    [{status_map.get(path, '  ')}] "
+                               f"{_relpath(git_root / path, cwd)} "
+                               f"({reasons[kind]})")
+    to_unstage = sorted(name for name, entries in problems.items()
+                        if any(k in ("staged", "staged-only") for _, k in entries))
+    clean = [path for entries in problems.values()
+             for path, kind in entries if kind == "clean"]
+    if to_unstage:
+        clutil_print_error(f"Unstage them: git cl unstage {' '.join(to_unstage)}")
+    if clean:
+        clutil_print_error("Remove files without changes: git cl rm "
+                           f"{clutil_shell_paths(clean, git_root)}")
+    retry = ["git cl br", args.changelist_name]
+    if getattr(args, 'branch_name', None):
+        retry.append(args.branch_name)
+    if getattr(args, 'from_branch', None):
+        retry.append(f"--from {args.from_branch}")
+    clutil_print_error(f"Then run: {' '.join(retry)}")
 
 
 def clutil_create_branch(branch_name: str,
@@ -3616,17 +3659,21 @@ def cl_add(args: argparse.Namespace) -> bool:
     if args.name not in changelists:
         changelists[args.name] = []
 
+    moved: dict[str, list[str]] = {}
     for file in files:
         # Remove from other active changelists
-        for clist in changelists.values():
-            if file in clist:
+        for other, clist in changelists.items():
+            if file in clist and other != args.name:
                 clist.remove(file)
+                moved.setdefault(other, []).append(file)
         if file not in changelists[args.name]:
             changelists[args.name].append(file)
 
     clutil_save(changelists)
     if files:
         print(f"Added to '{args.name}': {clutil_shell_paths(files, git_root)}")
+    for other, paths in sorted(moved.items()):
+        print(f"  moved from '{other}': {clutil_shell_paths(paths, git_root)}")
     return not skipped
 
 
@@ -4741,26 +4788,7 @@ def cl_branch(args: argparse.Namespace) -> bool:
     problems = clutil_validate_changelists_stashable(
         active_changelists, git_root, status_map)
     if problems:
-        clutil_print_error("Error: Not all changelists can be stashed cleanly:")
-        for cl_name, messages in sorted(problems.items()):
-            clutil_print_error(f"  {cl_name}:")
-            for message in messages:
-                clutil_print_error(f"    {message}")
-        clutil_print_error("\n'git cl br' must stash every active changelist before "
-                           "creating the branch.")
-        clutil_print_error("Staged files must be removed from the index first: git "
-                           "builds each stash\nfrom the full index, so staged files "
-                           "leak into other changelists' stashes.")
-        clutil_print_error("Clean up the changelists above first, for example:")
-        clutil_print_error("  - Remove staged files from the index: "
-                           "git cl unstage <changelist>")
-        clutil_print_error("  - Remove clean files from a changelist: git cl rm "
-                           "<files>")
-        clutil_print_error("  - Or commit them: git cl commit <changelist> -m '...'")
-        clutil_print_error("  - Delete obsolete changelists: git cl delete "
-                           "<changelist>")
-        clutil_print_error("\nThen retry: git cl br "
-                           f"{changelist_name} {branch_name}")
+        clutil_report_branch_problems(problems, status_map, git_root, args)
         return False
 
     print(f"Creating branch '{branch_name}' with changelist '{changelist_name}'")

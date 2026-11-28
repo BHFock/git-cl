@@ -228,7 +228,7 @@ You can pass one or more changelist names to show only those specific groups:
 git cl st docs tests
 ```
 
-This limits the output to the specified changelists. By default, unassigned files (those in 'No Changelist') are hidden in this mode. A name that is not an active changelist, because of a typing mistake or because it is stashed, is reported with a warning.
+This limits the output to the specified changelists. By default, unassigned files (those in 'No Changelist') and the 'Stashed Changelists' section are hidden in this mode. A name that is not an active changelist, because of a typing mistake or because it is stashed, is reported with a warning.
 
 If you want to include unassigned files alongside named changelists, use the `--include-no-cl` flag:
 
@@ -285,7 +285,7 @@ git cl diff <changelist-name> --staged
 git cl diff <changelist-name> --both
 ```
 
-- Shows a unified diff ([git diff](https://git-scm.com/docs/git-diff)) of the files in the changelist.
+- Shows a unified diff ([git diff](https://git-scm.com/docs/git-diff)) of the files in the changelist. Like `git diff`, it shows only unstaged changes by default, so after [git cl stage](#stage-a-changelist) use `--staged` or `--both`.
 - When you specify multiple changelists, shows a combined diff of all files from those changelists.
 - Uses `git diff --cached` when `--staged` is provided.
 - With `--both`, shows the unstaged changes first and then the staged ones, each under its own heading.

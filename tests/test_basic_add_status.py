@@ -116,6 +116,8 @@ def run_tests(repo: TestRepo):
 
     output = repo.run("git cl add feature2 file1.txt")
     repo.assert_exit_code(0, "reassigning file should succeed")
+    repo.assert_in("moved from 'feature1': file1.txt", output,
+                   "output says where the file was moved from")
 
     cl = repo.load_cl_json()
     repo.assert_true("file1.txt" not in cl["feature1"],

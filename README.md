@@ -112,6 +112,8 @@ git cl br docs-fix
 
 📘 [Tutorial](https://github.com/BHFock/git-cl/blob/main/docs/tutorial.md): Guide with examples and FAQ
 
+📘 [Lesson](https://github.com/BHFock/git-cl/blob/main/docs/lesson/README.md): 30-minute hands-on lesson with slides and exercises
+
 📘 [Design Notes](https://github.com/BHFock/git-cl/blob/main/docs/design-notes.md): Technical architecture
 
 📘 [Tests](https://github.com/BHFock/git-cl/blob/main/tests/README.md): Test suite and shell walkthroughs

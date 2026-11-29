@@ -2,6 +2,8 @@
 
 Slides and practice material for a 30-minute hands-on lesson on git-cl. The lesson complements the [tutorial](../tutorial.md) and does not replace it.
 
+The slides are attached as a PDF to each release from 1.8.0 onwards: see the [latest release](https://github.com/BHFock/git-cl/releases/latest). They also work for self-study: run the exercises in your own terminal as you go through the slides.
+
 | File | Purpose |
 |------|---------|
 | `lesson.md` | Slides in [Marp](https://marp.app/) Markdown |

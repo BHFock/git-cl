@@ -571,6 +571,28 @@ Two cases to be aware of:
 - Changelists are shared across branches, so a file that exists only on another branch is shown as `[XX]` and is pruned too.
 - Files excluded by `.gitignore` have no Git status either, so they are pruned as well.
 
+### 3.4 Rename or merge changelists
+
+```
+git cl move <changelist> <target>
+# or
+git cl mv <changelist> <target>
+```
+
+- If `<target>` does not exist, the changelist is renamed. It keeps its files and its place in `git cl status`.
+- If `<target>` already exists, all files move into it and `<changelist>` is deleted.
+- Only changelist metadata changes: files, the staging area and Git history are left alone.
+- Stashed changelists cannot be moved. Unstash them first.
+
+#### Example
+
+```
+git cl mv docs-fix docs          # rename: 'docs' does not exist yet
+git cl mv typo-fix docs          # merge: 'docs' now holds both
+```
+
+Merging is handy when changelists are [review stages](#42-changelists-as-review-stages) and a whole stage passes its check at once.
+
 [↑ Back to top](#git-cl-a-git-subcommand-for-changelist-management)
 
 ## 4. Example Workflows
@@ -651,6 +673,14 @@ review_3:
   [ M] src/core.py
 ```
 
+When a whole stage passes at once, move all its files on in one step:
+
+```
+git cl mv review_1 review_2
+```
+
+If `review_2` does not exist yet, `review_1` is simply renamed. See [Rename or merge changelists](#34-rename-or-merge-changelists).
+
 When files reach the final stage, commit just that changelist:
 
 ```
@@ -711,6 +741,14 @@ git cl add new-list path/to/file
 ```
 
 This automatically reassigns the file to new-list.
+
+### How do I rename a changelist?
+
+Use [git cl mv](#34-rename-or-merge-changelists) with the new name. If a changelist with that name already exists, the files are merged into it instead.
+
+```
+git cl mv old-name new-name
+```
 
 ### Why are changelists deleted after I commit?
 
@@ -892,6 +930,7 @@ This prints the installed version, for example `git-cl 1.2.0`. [git cl help](#29
 | Revert changelist to HEAD       | `git cl checkout <name>... [--force] [--delete]`          | `git cl co`   |
 | Remove files from changelists   | `git cl remove <file1> <file2> ...`                       | `git cl rm`, `git cl r` |
 | Delete changelists              | `git cl delete <name1> <name2> ...`                       | `git cl del`  | 
+| Rename or merge a changelist    | `git cl move <name> <target>`                             | `git cl mv`   |
 | Prune stale entries             | `git cl prune [--dry-run] [--quiet] [--exit-code]`        |               |
 | Stash a changelist              | `git cl stash <name>` or `git cl stash --all`            | `git cl sh`   |
 | Unstash a changelist            | `git cl unstash <name> [--force]` or `git cl unstash --all` | `git cl us`   |

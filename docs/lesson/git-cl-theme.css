@@ -147,3 +147,8 @@ th, td { border: none; border-bottom: 1px solid var(--line); padding: 0.3em 0.8e
 th { color: var(--muted); font-weight: 600; }
 
 ul.compact li { margin: 0.15em 0; }
+
+/* Cheat sheet: a compact table */
+section.cheatsheet h2 { margin-bottom: 0.4em; }
+section.cheatsheet table { font-size: 20px; }
+section.cheatsheet th, section.cheatsheet td { padding: 0.2em 0.8em 0.2em 0.5em; }

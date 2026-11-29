@@ -136,6 +136,7 @@ This section includes the definition of the main functions callable in git-cl. T
 |-----------------------------|-----------------------------------------------------------|----------------------------------|
 | `cl_add`                    | [cl add](tutorial.md#21-add-files-to-a-changelist)        | Changelist Organisation Commands |
 | `cl_remove`                 | [cl rm](tutorial.md#26-remove-files-from-changelists)     |                                  |
+| `cl_move`                   | [cl mv](tutorial.md#34-rename-or-merge-changelists)       |                                  |
 | `cl_delete`                 | [cl del](tutorial.md#27-delete-changelists)               |                                  |
 | `cl_prune`                  | [cl prune](tutorial.md#33-prune-stale-entries)            |                                  |
 | `cl_status`                 | [cl st](tutorial.md#22-view-status-by-changelist)         | Display Commands                 |
@@ -178,7 +179,7 @@ A few helpers terminate execution immediately on fatal errors, such as running o
 
 `git-cl` commands fall into three categories based on what they touch:
 
-* **Metadata-only** (`add`, `remove`, `delete`, `prune`) — modify `cl.json` (and, for `prune`, `cl-stashes.json`) without affecting Git state.
+* **Metadata-only** (`add`, `remove`, `move`, `delete`, `prune`) — modify `cl.json` (and, for `prune`, `cl-stashes.json`) without affecting Git state.
 * **Read-only** (`status`, `diff`) — inspect Git state but do not modify it.
 * **State-mutating** (`stage`, `unstage`, `commit`, `stash`, `unstash`, `checkout`, `branch`) — call Git commands that change repository state.
 

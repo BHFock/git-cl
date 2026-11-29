@@ -4223,6 +4223,69 @@ def cl_remove(args: argparse.Namespace) -> bool:
     return not failed
 
 
+def cl_move(args: argparse.Namespace) -> bool:
+    """
+    Renames a changelist, or merges it into an existing one.
+
+    If the target changelist does not exist, the source changelist is
+    renamed and keeps its place in the list. If it exists, all files of
+    the source are moved into it and the source is deleted. Only active
+    changelists can be moved; files and Git are not touched.
+    """
+    old, new = args.old, args.new
+    if not clutil_validate_name(new):
+        clutil_print_error(
+            f"Error: Invalid changelist name '{new}'.\n"
+            "Use letters, digits, '-', '_' and '.' (at most 100 characters), "
+            "for example 'my-feature'.\nNames made only of dots and Git "
+            "names such as HEAD are not allowed.")
+        return False
+
+    changelists = clutil_load()
+    stashes = clutil_load_stashes()
+
+    if old == new:
+        clutil_print_error(f"Error: Source and target are both '{old}'.")
+        return False
+
+    if old not in changelists:
+        if old in stashes:
+            clutil_print_error(f"Error: Changelist '{old}' is stashed. "
+                               "Move only works on active changelists.")
+            clutil_print_error(f"Unstash it first with 'git cl unstash {old}'.")
+        else:
+            clutil_print_error(f"Error: Changelist '{old}' not found.")
+        return False
+
+    # Same reason as in cl_add: an active changelist with the name of a
+    # stashed one would block 'git cl unstash'.
+    if new in stashes:
+        clutil_print_error(f"Error: Changelist '{new}' is stashed.")
+        if clutil_find_orphaned_stashes({new: stashes[new]}):
+            clutil_print_orphaned_stash_hint(new)
+        else:
+            clutil_print_error(f"Unstash it first with 'git cl unstash "
+                               f"{new}', or choose another name.")
+        return False
+
+    files = changelists[old]
+    if new not in changelists:
+        changelists = {(new if name == old else name): entries
+                       for name, entries in changelists.items()}
+        clutil_save(changelists)
+        print(f"Renamed changelist '{old}' to '{new}'")
+        return True
+
+    for file in files:
+        if file not in changelists[new]:
+            changelists[new].append(file)
+    del changelists[old]
+    clutil_save(changelists)
+    print(f"Merged changelist '{old}' into '{new}': "
+          f"{clutil_shell_paths(files, clutil_get_git_root())}")
+    return True
+
+
 def cl_delete(args: argparse.Namespace) -> bool:
     """
     Deletes one or more changelists by name, or all with --all.
@@ -4942,6 +5005,27 @@ def main() -> None:
                                help=("One or more files to remove "
                                      "from changelists"))
     remove_parser.set_defaults(func=cl_remove)
+
+    # MOVE
+    move_parser = subparsers.add_parser('move', aliases=['mv'],
+                                        help=("Rename a changelist or merge "
+                                              "it into another"),
+                                        description=(
+                                            "Rename a changelist. If the "
+                                            "target changelist already "
+                                            "exists, move all files into it "
+                                            "and delete the source "
+                                            "changelist instead. Only "
+                                            "changelist metadata is "
+                                            "changed, never file contents. "
+                                            "Stashed changelists cannot be "
+                                            "moved."))
+    move_parser.add_argument('old', metavar='CHANGELIST',
+                             help='Changelist to rename or merge')
+    move_parser.add_argument('new', metavar='TARGET',
+                             help=("New name, or an existing changelist to "
+                                   "merge into"))
+    move_parser.set_defaults(func=cl_move)
 
     # DELETE
     delete_parser = subparsers.add_parser('delete', aliases=['del'],

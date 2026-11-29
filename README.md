@@ -132,7 +132,7 @@ git-cl was mentioned in [Git Rev News Edition #140](https://git.github.io/rev_ne
 
 ## Notes
 
-- Requires Python 3.9+ and Git
+- Requires Python 3.9+ and Git 2.23 or later
 - Coloured `git cl status` output needs the optional [colorama](https://pypi.org/project/colorama/) package (`pip install colorama`, or `pipx inject git-changelists colorama` after a pipx installation); without it, output is plain text
 - Local-only; designed for single-user workflows
 - Changes in each version are listed in the [release notes](https://github.com/BHFock/git-cl/releases)

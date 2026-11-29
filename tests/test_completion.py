@@ -7,6 +7,7 @@ Covers:
     git cl stash <Tab>           — active changelists
     git cl unstash <Tab>         — stashed changelists
     git cl add one <Tab>         — nothing, so bash completes file names
+    git cl move one <Tab>        — active changelists to merge into
     git cl commit --<Tab>        — options of the command
     git cl branch one --from <Tab> — branch names
     git cl st<Tab> in a subdirectory and outside a repository
@@ -133,6 +134,14 @@ def run_tests(repo: TestRepo):
                       "add offers changelists first")
     repo.assert_equal([], complete(root, "git cl add one ", git_completion),
                       "then nothing, so bash completes file names")
+    repo.assert_equal(["one"], complete(root, "git cl move ", git_completion),
+                      "move offers the changelist to rename")
+    repo.assert_equal(["one"], complete(root, "git cl mv one ",
+                                        git_completion),
+                      "then the changelists to merge into")
+    repo.assert_equal([], complete(root, "git cl move one one ",
+                                   git_completion),
+                      "and nothing after the target")
     repo.assert_true("--keep" in complete(root, "git cl commit --",
                                           git_completion),
                      "commit offers its options")

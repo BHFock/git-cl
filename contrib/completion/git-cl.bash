@@ -36,7 +36,7 @@ except (OSError, ValueError, TypeError):
 # shellcheck disable=SC2154
 _git_cl ()
 {
-	local commands="add remove delete status diff stage unstage commit
+	local commands="add remove move delete status diff stage unstage commit
 		checkout stash unstash branch prune help"
 
 	# Find the subcommand and count the arguments after it
@@ -77,6 +77,8 @@ _git_cl ()
 		[ $nargs -eq 0 ] && names=active ;;
 	remove|r|rm)
 		;;
+	move|mv)
+		[ $nargs -le 1 ] && names=active ;;
 	delete|del)
 		options="--all"; names=active ;;
 	status|s|st)

@@ -237,6 +237,7 @@ Group by **how far a file has got**, not by feature:
 
 - A file moves on with `git cl add <next-stage> <file>`
 - It leaves the previous stage automatically
+- A whole stage moves on with `git cl mv <stage> <next-stage>`
 - Name the stages after your own checks
 
 <p class="more">Tutorial: <a href="https://github.com/BHFock/git-cl/blob/main/docs/tutorial.md#42-changelists-as-review-stages">4.2 Review stages →</a></p>
@@ -341,6 +342,8 @@ Still stashed: plot-style (restore with: git cl unstash &lt;name&gt;)</code></pr
 
 ---
 
+<!-- _class: cheatsheet -->
+
 ## Cheat sheet
 
 | Task | Command |
@@ -351,6 +354,7 @@ Still stashed: plot-style (restore with: git cl unstash &lt;name&gt;)</code></pr
 | Commit | `git cl commit <name> -m "..."` |
 | Discard | `git cl checkout <name> --delete` |
 | Set aside / restore | `git cl stash <name>` / `git cl unstash <name>` |
+| Rename or merge | `git cl mv <name> <target>` |
 | Promote to a branch | `git cl branch <name>` |
 | Tidy up after a plain `git commit` | `git cl prune` |
 | Help | `git cl help`, `git cl <command> -h` |

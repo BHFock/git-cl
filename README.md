@@ -94,6 +94,9 @@ git cl commit docs-fix -m "Fix bug" --keep
 # Remove a file from its changelist
 git cl remove README.md
 
+# Rename a changelist, or merge it into an existing one
+git cl mv docs-fix docs
+
 # Delete a changelist
 git cl delete docs-fix
 

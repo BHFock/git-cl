@@ -119,6 +119,8 @@ conda create -n gitcl-test python=3.12 -y
 conda activate gitcl-test
 pip install --no-cache-dir git-changelists==<version>
 git cl --version          # should print the version you just released
+man -w git-cl             # should point into the gitcl-test environment
+git help cl               # should show the man page
 conda deactivate
 conda env remove -n gitcl-test -y
 ```
@@ -126,6 +128,10 @@ conda env remove -n gitcl-test -y
 The environment is isolated, so this tests a clean install rather than your
 existing setup. Make sure you install inside the activated `gitcl-test`
 environment, not your `base` environment.
+
+If `man -w git-cl` finds no page although the package installed, a fixed
+`MANPATH` in your shell is the likely cause: `man` then no longer looks next
+to the directories in `PATH`. Run `MANPATH=:$MANPATH man -w git-cl` to check.
 
 ## 6. Create the GitHub release
 
@@ -176,7 +182,7 @@ git push origin 1.2.0
 # 5. Verify in a throwaway Conda environment
 conda create -n gitcl-test python=3.12 -y
 conda activate gitcl-test
-pip install git-changelists && git cl --version
+pip install git-changelists && git cl --version && man -w git-cl
 conda deactivate
 conda env remove -n gitcl-test -y
 # 6. Create GitHub release in web UI (choose tag, Generate release notes, publish)

@@ -137,6 +137,7 @@ git-cl was mentioned in [Git Rev News Edition #140](https://git.github.io/rev_ne
 - Requires Python 3.9+ and Git 2.23 or later
 - Coloured `git cl status` output needs the optional [colorama](https://pypi.org/project/colorama/) package (`pip install colorama`, or `pipx inject git-changelists colorama` after a pipx installation); without it, output is plain text
 - Local-only; designed for single-user workflows
+- Tested by [CI](https://github.com/BHFock/git-cl/actions/workflows/test.yml) on Linux (Python 3.9 and 3.15) and Windows (Python 3.15), and by hand on macOS (system Python 3.9 and Apple Git)
 - Changes in each version are listed in the [release notes](https://github.com/BHFock/git-cl/releases)
 - Always inspect downloaded scripts before executing, see [source](https://github.com/BHFock/git-cl/blob/main/git-cl)
 - For security concerns, see [SECURITY](https://github.com/BHFock/git-cl/blob/main/SECURITY.md)

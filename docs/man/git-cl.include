@@ -1,0 +1,39 @@
+[=DESCRIPTION]
+\fBgit cl\fR groups modified files into named changelists before they are
+staged or committed, so that work can be reviewed, staged, committed,
+stashed or moved to a branch by intent rather than file by file.
+.PP
+Changelists are local to the repository and are never committed or shared.
+A file belongs to at most one changelist; adding it to another moves it.
+\fBstage\fR and \fBcommit\fR only act on tracked files; untracked files in a
+changelist are left alone.
+.PP
+Every command accepts \fB\-h\fR for its own help, as listed below.
+\fBgit cl help\fR shows the overview in the terminal.
+
+[FILES]
+.TP
+\fI$GIT_DIR/cl.json\fR
+The active changelists. Each worktree has its own.
+.TP
+\fI$GIT_DIR/cl\-stashes.json\fR
+Changelists set aside with \fBgit cl stash\fR or \fBgit cl branch\fR.
+
+[EXIT STATUS]
+.TP
+\fB0\fR
+Success.
+.TP
+\fB1\fR
+The command failed, for example because a changelist does not exist.
+.TP
+\fB2\fR
+Invalid usage, such as an unknown option.
+.PP
+\fBgit cl prune \-\-exit\-code\fR exits with 1 when stale entries were found
+and with 2 on errors.
+
+[SEE ALSO]
+\fBgit\fR(1), \fBgit\-stash\fR(1), \fBgit\-add\fR(1)
+.PP
+Tutorial: https://github.com/BHFock/git\-cl/blob/main/docs/tutorial.md

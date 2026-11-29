@@ -32,6 +32,13 @@ is tied to the version and will otherwise carry the previous release's date.
 The release workflow checks that all three match the tag and stops before the
 upload if they do not.
 
+Then regenerate the man page, so that its footer shows the new version, and
+include it in the version commit:
+
+```bash
+docs/man/generate.sh
+```
+
 Commit the version bump and push it to `main` before tagging, so that
 `main` and the release tag carry the same version:
 
@@ -157,6 +164,7 @@ workflow from `main` and the slides from the tag, and replaces an attached PDF.
 ```bash
 # 1. Bump version in setup.cfg, git-cl, CITATION.cff (all must match)
 #    Also update date-released: in CITATION.cff
+#    Regenerate the man page: docs/man/generate.sh
 git commit -am "Set version 1.2.0" && git push origin main
 # 2. Pre-release
 git checkout main && git pull && git status

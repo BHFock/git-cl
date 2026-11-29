@@ -1,0 +1,332 @@
+.TH GIT\-CL "1" "2026\-11\-29" "git\-cl 1.9.0" "Git Manual"
+.SH NAME
+git\-cl \- manage named changelists in Git
+.SH SYNOPSIS
+.B git
+cl <command> [<args>]
+.SH DESCRIPTION
+\fBgit cl\fR groups modified files into named changelists before they are
+staged or committed, so that work can be reviewed, staged, committed,
+stashed or moved to a branch by intent rather than file by file.
+.PP
+Changelists are local to the repository and are never committed or shared.
+A file belongs to at most one changelist; adding it to another moves it.
+\fBstage\fR and \fBcommit\fR only act on tracked files; untracked files in a
+changelist are left alone.
+.PP
+Every command accepts \fB\-h\fR for its own help, as listed below.
+\fBgit cl help\fR shows the overview in the terminal.
+
+.SH
+COMMANDS
+.TP
+\fBgit cl\fR \fI\,add\/\fR
+Add files to a named changelist
+.TP
+\fBgit cl\fR \fI\,remove\/\fR
+Remove files from any changelist
+.TP
+\fBgit cl\fR \fI\,move\/\fR
+Rename a changelist or merge it into another
+.TP
+\fBgit cl\fR \fI\,delete\/\fR
+Delete one or more changelists
+.TP
+\fBgit cl\fR \fI\,prune\/\fR
+Remove files without changes from all changelists
+.TP
+\fBgit cl\fR \fI\,status\/\fR
+Show file changes grouped by changelist
+.TP
+\fBgit cl\fR \fI\,diff\/\fR
+Show git diff for one or more changelists
+.TP
+\fBgit cl\fR \fI\,checkout\/\fR
+Checkout (revert) files from changelists
+.TP
+\fBgit cl\fR \fI\,stage\/\fR
+Stage tracked files from one or more changelists
+.TP
+\fBgit cl\fR \fI\,unstage\/\fR
+Unstage tracked files from one or more changelists
+.TP
+\fBgit cl\fR \fI\,commit\/\fR
+Commit tracked files from one or more changelists (auto\-stages, ignores untracked)
+.TP
+\fBgit cl\fR \fI\,stash\/\fR
+Stash changes in changelist(s)
+.TP
+\fBgit cl\fR \fI\,unstash\/\fR
+Restore stashed changelist(s)
+.TP
+\fBgit cl\fR \fI\,branch\/\fR
+Create a branch from a changelist
+.TP
+\fBgit cl\fR \fI\,help\/\fR
+Show this help message
+
+.SH COMMAND \fI\,'git cl add'\/\fR
+usage: git cl add [\-h] CHANGELIST FILE [FILE ...]
+
+Add one or more files to a named changelist. If the changelist does not exist, it will be created automatically.
+
+.TP
+\fBCHANGELIST\fR
+Name of the changelist to add files to
+
+.TP
+\fBFILE\fR
+One or more files to include in the changelist
+
+.SH COMMAND \fI\,'git cl remove'\/\fR
+usage: git cl remove [\-h] FILE [FILE ...]
+
+Remove files from the changelists they belong to.
+
+.TP
+\fBFILE\fR
+One or more files to remove from changelists
+
+.SH COMMAND \fI\,'git cl move'\/\fR
+usage: git cl move [\-h] CHANGELIST TARGET
+
+Rename a changelist. If the target changelist already exists, move all files into it and delete the source changelist instead. Only changelist metadata is changed, never file contents. Stashed changelists cannot be moved.
+
+.TP
+\fBCHANGELIST\fR
+Changelist to rename or merge
+
+.TP
+\fBTARGET\fR
+New name, or an existing changelist to merge into
+
+.SH COMMAND \fI\,'git cl delete'\/\fR
+usage: git cl delete [\-h] [\-\-all] [CHANGELIST ...]
+
+Delete one or more changelists by name, or remove all with \-\-all.
+
+.TP
+\fBCHANGELIST\fR
+One or more changelists to delete (required unless \-\-all is used)
+
+.SH OPTIONS \fI\,'git cl delete'\/\fR
+.TP
+\fB\-\-all\fR
+Delete all changelists
+
+.SH COMMAND \fI\,'git cl prune'\/\fR
+usage: git cl prune [\-h] [\-n] [\-q] [\-\-exit\-code]
+
+Remove stale entries from all changelists: files with no staged or unstaged changes, and files that no longer exist and are unknown to Git. These typically remain after committing with plain 'git commit'. Changelists left empty are deleted. Only changelist metadata is changed, never file contents. Stashed changelists are kept, unless their Git stash no longer exists. Files excluded by .gitignore have no Git status and are removed as well. Does nothing during 'git cl commit', so that a post\-commit hook only acts on commits made outside git\-cl.
+
+.SH OPTIONS \fI\,'git cl prune'\/\fR
+.TP
+\fB\-n\fR, \fB\-\-dry\-run\fR
+Show what would be removed without changing anything
+
+.TP
+\fB\-q\fR, \fB\-\-quiet\fR
+Suppress output (useful in a post\-commit hook)
+
+.TP
+\fB\-\-exit\-code\fR
+Exit with 1 if stale entries were found and 0 if not; errors exit with 2
+
+.SH COMMAND \fI\,'git cl status'\/\fR
+usage: git cl status [\-h] [\-\-include\-no\-cl] [\-\-all] [\-\-no\-untracked]
+                     [\-\-no\-color]
+                     [CHANGELIST ...]
+
+Show file changes grouped by changelist. Unassigned files appear under 'No Changelist'.
+
+.TP
+\fBCHANGELIST\fR
+Optional list of changelists to show (default: all)
+
+.SH OPTIONS \fI\,'git cl status'\/\fR
+.TP
+\fB\-\-include\-no\-cl\fR
+When filtering by changelist names, also show files not assigned to any changelist
+
+.TP
+\fB\-\-all\fR
+No longer needed: all Git status codes are shown. Accepted for existing scripts
+
+.TP
+\fB\-\-no\-untracked\fR
+Hide untracked files (??) from output
+
+.TP
+\fB\-\-no\-color\fR
+Disable coloured output
+
+.SH COMMAND \fI\,'git cl diff'\/\fR
+usage: git cl diff [\-h] [\-\-staged] [\-\-both] CHANGELIST [CHANGELIST ...]
+
+Show unified diff for the files in one or more changelists. By default, shows unstaged changes (like `git diff`). Use \-\-staged for staged changes, or \-\-both to show both.
+
+.TP
+\fBCHANGELIST\fR
+One or more changelists to diff
+
+.SH OPTIONS \fI\,'git cl diff'\/\fR
+.TP
+\fB\-\-staged\fR
+Show staged changes (index vs HEAD)
+
+.TP
+\fB\-\-both\fR
+Show both unstaged and staged diffs
+
+.SH COMMAND \fI\,'git cl checkout'\/\fR
+usage: git cl checkout [\-h] [\-\-delete] [\-f] CHANGELIST [CHANGELIST ...]
+
+Revert files in one or more changelists to their HEAD state, discarding both staged and unstaged changes in those files. Deleted files are restored. Files that are not in HEAD, untracked or newly added, are left as they are: checkout never deletes a file. Files without changes are left out. By default, asks for confirmation before proceeding.
+
+.TP
+\fBCHANGELIST\fR
+One or more changelists to checkout
+
+.SH OPTIONS \fI\,'git cl checkout'\/\fR
+.TP
+\fB\-\-delete\fR
+Delete the changelist after checkout
+
+.TP
+\fB\-f\fR, \fB\-\-force\fR
+Skip confirmation prompt
+
+.SH COMMAND \fI\,'git cl stage'\/\fR
+usage: git cl stage [\-h] [\-\-delete] CHANGELIST [CHANGELIST ...]
+
+Stage the tracked files with changes from the specified changelist(s). Untracked files and files without changes are left out. If any named changelist does not exist, nothing is staged. By default, the changelists are kept unless \-\-delete is used.
+
+.TP
+\fBCHANGELIST\fR
+Name(s) of the changelist(s) to stage
+
+.SH OPTIONS \fI\,'git cl stage'\/\fR
+.TP
+\fB\-\-delete\fR
+Delete the changelist(s) after staging
+
+.SH COMMAND \fI\,'git cl unstage'\/\fR
+usage: git cl unstage [\-h] [\-\-delete] CHANGELIST [CHANGELIST ...]
+
+Unstage all staged files from the specified changelist(s), moving them back to unstaged state in the working directory. If any named changelist does not exist, nothing is unstaged. By default, the changelists are kept unless \-\-delete is used.
+
+.TP
+\fBCHANGELIST\fR
+Name(s) of the changelist(s) to unstage
+
+.SH OPTIONS \fI\,'git cl unstage'\/\fR
+.TP
+\fB\-\-delete\fR
+Delete the changelist(s) after unstaging
+
+.SH COMMAND \fI\,'git cl commit'\/\fR
+usage: git cl commit [\-h] (\-m MESSAGE | \-F FILE) [\-\-keep]
+                     CHANGELIST [CHANGELIST ...]
+
+Stage and commit the tracked files with changes from the specified changelist(s) as a single commit. Untracked files and files without changes are left out. If any named changelist does not exist, nothing is committed. By default, the changelists are deleted after committing unless \-\-keep is used.
+
+.TP
+\fBCHANGELIST\fR
+Name(s) of the changelist(s) to commit
+
+.SH OPTIONS \fI\,'git cl commit'\/\fR
+.TP
+\fB\-m\fR \fI\,MESSAGE\/\fR, \fB\-\-message\fR \fI\,MESSAGE\/\fR
+Commit message
+
+.TP
+\fB\-F\fR \fI\,FILE\/\fR, \fB\-\-file\fR \fI\,FILE\/\fR
+Read commit message from file
+
+.TP
+\fB\-\-keep\fR
+Keep the changelist(s) after committing
+
+.SH COMMAND \fI\,'git cl stash'\/\fR
+usage: git cl stash [\-h] [\-\-all] [CHANGELIST]
+
+Stash the changes of the files in the specified changelist: unstaged changes, newly added files and untracked files. A changelist with files that have only staged changes or no changes is refused. Use \-\-all to stash all active changelists at once.
+
+.TP
+\fBCHANGELIST\fR
+Name of the changelist to stash
+
+.SH OPTIONS \fI\,'git cl stash'\/\fR
+.TP
+\fB\-\-all\fR
+Stash all active changelists
+
+.SH COMMAND \fI\,'git cl unstash'\/\fR
+usage: git cl unstash [\-h] [\-\-all] [\-\-force] [CHANGELIST]
+
+Restore a stashed changelist to the working directory, including which changes were staged. Refuses if files of the changelist have changes in the working directory, in a detached HEAD state, or on another branch with uncommitted changes; \-\-force skips these checks. Use \-\-all to unstash all stashed changelists to the current branch.
+
+.TP
+\fBCHANGELIST\fR
+Name of the changelist to unstash
+
+.SH OPTIONS \fI\,'git cl unstash'\/\fR
+.TP
+\fB\-\-all\fR
+Unstash all stashed changelists
+
+.TP
+\fB\-\-force\fR
+Skip the checks for changes in the working directory and the branch
+
+.SH COMMAND \fI\,'git cl branch'\/\fR
+usage: git cl branch [\-h] [\-\-from BASE_BRANCH] CHANGELIST [BRANCH]
+
+Automate the changelist\-to\-branch workflow: stash all active changelists, create a new branch, and unstash the specified changelist to the new branch. The other changelists stay stashed; restore them later with 'git cl unstash'. Refuses if changes are not assigned to a changelist, or if a changelist cannot be stashed.
+
+.TP
+\fBCHANGELIST\fR
+Name of the changelist to create a branch for
+
+.TP
+\fBBRANCH\fR
+Name of the new branch (defaults to changelist name)
+
+.SH OPTIONS \fI\,'git cl branch'\/\fR
+.TP
+\fB\-\-from\fR \fI\,BASE_BRANCH\/\fR
+Create branch from specified base branch (default: current branch)
+
+.SH COMMAND \fI\,'git cl help'\/\fR
+usage: git cl help [\-h]
+
+Show a summary of the available git\-cl commands.
+.SH FILES
+.TP
+\fI$GIT_DIR/cl.json\fR
+The active changelists. Each worktree has its own.
+.TP
+\fI$GIT_DIR/cl\-stashes.json\fR
+Changelists set aside with \fBgit cl stash\fR or \fBgit cl branch\fR.
+.SH EXIT STATUS
+.TP
+\fB0\fR
+Success.
+.TP
+\fB1\fR
+The command failed, for example because a changelist does not exist.
+.TP
+\fB2\fR
+Invalid usage, such as an unknown option.
+.PP
+\fBgit cl prune \-\-exit\-code\fR exits with 1 when stale entries were found
+and with 2 on errors.
+.SH SEE ALSO
+\fBgit\fR(1), \fBgit\-stash\fR(1), \fBgit\-add\fR(1)
+.PP
+Tutorial: https://github.com/BHFock/git\-cl/blob/main/docs/tutorial.md
+
+.SH DISTRIBUTION
+The latest version of git\-cl may be downloaded from
+.UR https://github.com/BHFock/git\-cl
+.UE

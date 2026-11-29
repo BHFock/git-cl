@@ -447,7 +447,15 @@ git cl commit -h
 git cl branch -h
 ```
 
-Note: `git help cl` does not work — because `git-cl` is an external subcommand and not part of Git's built-in help system. Always use `git cl help` instead.
+When git-cl is installed with pip or pipx, it also comes with a man page, so the usual Git ways to read documentation work too:
+
+```
+git help cl
+git cl --help
+man git-cl
+```
+
+The man page covers every command and option in one place. If these commands report that no manual entry exists — for example when you use the downloaded script, or when `man` does not search the directory pip installed into — use `git cl help` instead.
 
 [↑ Back to top](#git-cl-a-git-subcommand-for-changelist-management)
 

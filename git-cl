@@ -4934,20 +4934,13 @@ def cl_help(args: argparse.Namespace) -> bool:
 # =============================================================================
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     """
-    Entry point for the git-cl command-line interface.
+    Builds the command-line parser with all subcommands.
 
-    Parses command-line arguments and dispatches to the appropriate
-    subcommand handler (e.g., add, remove, stage, commit, etc.).
+    Kept separate from main() so that tools can read the interface,
+    for example to generate the man page.
     """
-
-    # File and changelist names in messages must not reach the terminal
-    # with control characters in them. Output of Git commands that write
-    # to the terminal directly, such as 'git diff', is left to Git.
-    sys.stdout = ClutilEscapingStream(sys.stdout)
-    sys.stderr = ClutilEscapingStream(sys.stderr)
-
     parser = argparse.ArgumentParser(
         prog='git-cl',
         usage='git cl <command> [<args>]',
@@ -5310,6 +5303,25 @@ def main() -> None:
                                             "Show a summary of the "
                                             "available git-cl commands."))
     help_parser.set_defaults(func=cl_help, parser=parser)
+
+    return parser
+
+
+def main() -> None:
+    """
+    Entry point for the git-cl command-line interface.
+
+    Parses command-line arguments and dispatches to the appropriate
+    subcommand handler (e.g., add, remove, stage, commit, etc.).
+    """
+
+    # File and changelist names in messages must not reach the terminal
+    # with control characters in them. Output of Git commands that write
+    # to the terminal directly, such as 'git diff', is left to Git.
+    sys.stdout = ClutilEscapingStream(sys.stdout)
+    sys.stderr = ClutilEscapingStream(sys.stderr)
+
+    parser = build_parser()
 
     args = parser.parse_args()
 

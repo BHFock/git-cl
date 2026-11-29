@@ -15,6 +15,18 @@
 set -eu
 
 ref="${1:-main}"
+
+if ! command -v npx >/dev/null; then
+    cat >&2 <<'EOF'
+build.sh needs Node.js (it runs Marp via npx), which was not found.
+Install it, for example with one of:
+    conda install -c conda-forge nodejs     # in a conda environment
+    sudo apt install nodejs npm             # Debian, Ubuntu
+    brew install node                       # macOS
+Marp also needs Chrome, Chromium or Edge to write the PDF.
+EOF
+    exit 1
+fi
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here"
 

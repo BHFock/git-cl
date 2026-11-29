@@ -17,7 +17,7 @@ Requires Node.js (for example `conda install -c conda-forge nodejs`) and Chrome,
 
 ```
 ./build.sh          # links point to main
-./build.sh 1.9.0    # links point to the tag 1.9.0
+./build.sh 1.8.0    # links point to the tag 1.8.0
 ```
 
 The PDF is written to `build/`, which is not tracked. For each published release, the [lesson workflow](../../.github/workflows/lesson.yml) builds the PDF and attaches it to the release.

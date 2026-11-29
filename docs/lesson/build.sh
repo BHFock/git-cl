@@ -5,7 +5,7 @@
 # Usage:
 #   ./build.sh [ref]
 #
-#   ref  Git tag the slides refer to, e.g. 1.8.0 (default: main).
+#   ref  Git tag the slides refer to, e.g. 1.9.0 (default: main).
 #        Links to the tutorial and the practice script are rewritten
 #        from main to this ref, so a released PDF matches its version.
 #

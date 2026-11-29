@@ -123,8 +123,9 @@ environment, not your `base` environment.
 ## 6. Create the GitHub release
 
 In the web UI: **[Releases](https://github.com/BHFock/git-cl/releases) → Draft a new release →** choose the existing `1.2.0`
-tag → **Generate release notes**, then rewrite them before publishing. No file
-uploads needed; PyPI is the download source.
+tag → **Generate release notes**, then rewrite them before publishing. No
+manual file uploads needed: PyPI is the download source for the package, and
+the lesson slides are attached automatically (see below).
 
 Structure (see [1.4.0](https://github.com/BHFock/git-cl/releases/tag/1.4.0)):
 
@@ -139,6 +140,17 @@ Put `<name>` placeholders in backticks, or GitHub hides them as HTML.
 
 Unlike the PyPI upload, a GitHub release is not final — you can edit or delete
 it at any time.
+
+### Lesson slides
+
+Publishing the release starts the [lesson workflow](.github/workflows/lesson.yml).
+It builds the slides in `docs/lesson` as a PDF, with tutorial links pointing to
+the release tag, and attaches `git-cl-lesson-<version>.pdf` to the release.
+After a minute or two, check that the PDF is listed under **Assets**.
+
+If the run failed or the slides need a fix, run it again by hand:
+**Actions → Lesson slides → Run workflow** with the tag. A manual run uses the
+workflow from `main` and the slides from the tag, and replaces an attached PDF.
 
 ## Quick reference
 
@@ -160,4 +172,5 @@ pip install git-changelists && git cl --version
 conda deactivate
 conda env remove -n gitcl-test -y
 # 6. Create GitHub release in web UI (choose tag, Generate release notes, publish)
+#    Then check that the lesson PDF is attached (Actions → Lesson slides)
 ```

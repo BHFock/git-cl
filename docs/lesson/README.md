@@ -1,0 +1,29 @@
+# git-cl lesson
+
+Slides and practice material for a 30-minute hands-on lesson on git-cl. The lesson complements the [tutorial](../tutorial.md) and does not replace it.
+
+| File | Purpose |
+|------|---------|
+| `lesson.md` | Slides in [Marp](https://marp.app/) Markdown |
+| `git-cl-theme.css` | Slide theme, using the colours of the diagrams in `docs/` |
+| `setup-exercise.sh` | Builds the practice repository for each exercise (`1`, `2` or `3`) |
+| `build.sh` | Builds the slides as a PDF |
+
+## Building the slides
+
+Requires Node.js and Chrome or Chromium:
+
+```
+./build.sh          # links point to main
+./build.sh 1.9.0    # links point to the tag 1.9.0
+```
+
+The PDF is written to `build/`, which is not tracked. For each published release, the [lesson workflow](../../.github/workflows/lesson.yml) builds the PDF and attaches it to the release.
+
+## Running the lesson
+
+Participants need basic Git, Python 3 and git-cl installed. Each exercise starts from a fresh practice repository, so anyone who falls behind can rejoin at the next one:
+
+```
+./setup-exercise.sh 2 ex2 && cd ex2
+```

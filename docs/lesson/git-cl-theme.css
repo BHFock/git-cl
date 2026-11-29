@@ -1,0 +1,149 @@
+/* @theme git-cl
+ *
+ * Slide theme for the git-cl lesson. Colours and fonts follow the
+ * diagrams in docs/ (git-cl-staging.svg and friends).
+ */
+
+@import 'default';
+
+:root {
+  --text:        #1f2937;  /* titles */
+  --body:        #374151;  /* body text */
+  --muted:       #6b7280;  /* annotations, footer */
+  --line:        #e5e7eb;  /* borders */
+  --panel:       #f9fafb;  /* code background */
+  --blue:        #5b8def;  /* changelists, accent */
+  --blue-soft:   #e8f0ff;
+  --purple:      #7c3aed;  /* git cl commands */
+  --amber:       #e09a20;  /* stash */
+  --amber-soft:  #fef8e3;
+  --green:       #059669;  /* staged, committed */
+  --green-soft:  #d1fae5;
+  --red:         #dc2626;  /* unstaged */
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+section {
+  font-family: var(--sans);
+  font-size: 28px;
+  color: var(--body);
+  background: #ffffff;
+  padding: 44px 80px 70px 80px;
+  border-top: 10px solid var(--blue);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start !important;
+}
+
+h1, h2 { color: var(--text); font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 52px; }
+h2 {
+  font-size: 40px;
+  margin: 0 0 0.7em 0;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line);
+}
+strong { color: var(--text); }
+a { color: var(--blue); }
+
+code {
+  font-family: var(--mono);
+  background: var(--blue-soft);
+  color: var(--purple);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+
+pre {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 22px;
+  line-height: 1.45;
+  padding: 0.6em 0.9em;
+}
+pre code { background: none; color: var(--body); padding: 0; }
+
+/* Status codes in terminal output, as printed by git cl status */
+.u  { color: var(--red); }
+.s  { color: var(--green); }
+.n  { color: var(--blue); }   /* untracked */
+.cl { color: var(--text); font-weight: 600; }
+.cmd { color: var(--purple); font-weight: 600; }
+
+footer { font-size: 16px; color: var(--muted); left: 80px; bottom: 24px; }
+section::after { font-size: 16px; color: var(--muted); right: 80px; bottom: 24px; }
+
+/* Title slide */
+section.title {
+  justify-content: center !important;
+  border-top: none;
+  border-left: 18px solid var(--blue);
+}
+section.title h1 { font-size: 64px; margin-bottom: 0.2em; }
+section.title p { color: var(--muted); font-size: 30px; }
+
+/* Key message slide */
+section.message { justify-content: center !important; text-align: center; }
+section.message h2 { font-size: 54px; }
+section.message p { color: var(--muted); }
+
+/* Exercise slide */
+section.exercise { border-top-color: var(--green); }
+section.exercise .tag.ex {
+  align-self: flex-start;
+  display: inline-block;
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 600;
+  font-size: 20px;
+  border-radius: 999px;
+  padding: 0.15em 0.8em;
+  margin-bottom: 0.4em;
+}
+
+/* Image slide */
+section.figure img { display: block; margin: 0.5em auto 0 auto; }
+section.figure p.caption { color: var(--muted); font-size: 22px; text-align: center; }
+
+/* Pointer to the tutorial for further study */
+p.more {
+  position: absolute;
+  right: 80px;
+  bottom: 58px;
+  margin: 0;
+  font-size: 20px;
+  color: var(--muted);
+}
+p.more a { text-decoration: none; }
+section.message h2, section.exercise h2 { border-bottom: none; }
+
+/* Part label above a slide title */
+.tag {
+  display: inline-block;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 20px;
+  border-radius: 999px;
+  padding: 0.15em 0.8em;
+  margin-bottom: 0.4em;
+  align-self: flex-start;
+}
+
+/* Title slide: project reference for PDFs that travel on their own */
+section.title p.meta { font-size: 22px; margin-top: 2.5em; }
+
+/* Compact pre blocks and two columns */
+pre.small { font-size: 19px; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.columns pre { margin: 0; }
+.columns p { margin: 0 0 0.3em 0; font-size: 22px; color: var(--muted); }
+
+/* Tables (cheat sheet) */
+table { border-collapse: collapse; font-size: 22px; }
+th, td { border: none; border-bottom: 1px solid var(--line); padding: 0.3em 0.8em 0.3em 0; text-align: left; background: none !important; }
+th { color: var(--muted); font-weight: 600; }
+
+ul.compact li { margin: 0.15em 0; }

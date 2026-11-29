@@ -1,0 +1,43 @@
+name: Lesson slides
+
+# Builds the lesson slides (docs/lesson) as a PDF and attaches it to the
+# GitHub release. Links in the PDF point to the release tag, so the slides
+# always match the tutorial of their version.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to build the slides for'
+        required: true
+
+permissions:
+  contents: write   # needed to upload the PDF to the release
+
+jobs:
+  slides:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build PDF
+        run: ./docs/lesson/build.sh "$TAG"
+        env:
+          # Chrome's sandbox is blocked on current Ubuntu runners; the
+          # slides are built from this repository's own content only.
+          CHROME_NO_SANDBOX: '1'
+
+      - name: Attach PDF to the release
+        run: gh release upload "$TAG" "docs/lesson/build/git-cl-lesson-$TAG.pdf" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

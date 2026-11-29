@@ -83,7 +83,7 @@ Make sure `~/bin` is in your `$PATH`. You can add this line to your shell config
 export PATH="$HOME/bin:$PATH"
 ```
 
-This downloads the current state of `main`, which can include changes that are not released yet. For a released version, replace `main` in the URL with a tag from the [releases page](https://github.com/BHFock/git-cl/releases), for example `1.7.2`. Installing from PyPI always gives you the latest release.
+This downloads the current state of `main`, which can include changes that are not released yet. For a released version, replace `main` in the URL with a tag from the [releases page](https://github.com/BHFock/git-cl/releases), for example `1.8.0`. Installing from PyPI always gives you the latest release.
 
 ### Method 3: Clone the repository
 
@@ -102,7 +102,7 @@ export PATH="$HOME/opt/git-cl:$PATH"
 
 You can add this line to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to make it permanent.
 
-The clone is on `main`. To use a released version instead, check out its tag, for example `git -C ~/opt/git-cl checkout 1.7.2`.
+The clone is on `main`. To use a released version instead, check out its tag, for example `git -C ~/opt/git-cl checkout 1.8.0`.
 
 
 ### Verify Installation

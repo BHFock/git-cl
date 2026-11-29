@@ -80,6 +80,7 @@ git cl st
 | `test_diff.py` | `diff`, multiple changelists, `--staged` |
 | `test_remove_delete.py` | `remove` / `rm`, `delete` / `del`, `--all` |
 | `test_move.py` | `move` / `mv`: rename, merge into an existing changelist, stashed changelists |
+| `test_manpage.py` | `docs/man/git-cl.1` matches the command-line help (skipped without argparse-manpage or pipx) |
 | `test_prune.py` | `prune`, `--dry-run` / `-n`, `--quiet` / `-q`, `--exit-code`, post-commit hook |
 | `test_deleted_renamed.py` | `add`, `status`, `stage`, `commit` and `prune` with deleted and renamed files |
 | `test_directories.py` | `add` rejects directories with a file list; `status` points out old directory entries |

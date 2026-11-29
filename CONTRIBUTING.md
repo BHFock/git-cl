@@ -48,7 +48,7 @@ If you build a GUI integration, open an issue — I'll link to it from the READM
 
 git-cl is published on [PyPI](https://pypi.org/project/git-changelists/) and can also be installed by downloading the single script. I don't plan to maintain distribution packages myself.
 
-Packaging for Homebrew, AUR, nixpkgs, conda-forge or a Linux distribution is welcome as an **independently maintained** effort — no coordination with me is needed. Each release is tagged in Git and published to PyPI, so the source is stable to build from.
+Packaging for Homebrew, AUR, nixpkgs, conda-forge or a Linux distribution is welcome as an **independently maintained** effort — no coordination with me is needed. Each release is tagged in Git and published to PyPI, so the source is stable to build from. The man page `docs/man/git-cl.1` is part of the source and ready to install; it is generated from the command-line help by `docs/man/generate.sh`.
 
 Please note in the package that it is community maintained, and point bug reports here only for issues reproducible with a pip or direct-script install — see [Before Opening an Issue](#before-opening-an-issue). I can't support packaging problems in downstream builds.
 

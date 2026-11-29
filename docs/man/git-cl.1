@@ -1,4 +1,7 @@
 .TH GIT\-CL "1" "2026\-11\-29" "git\-cl 1.9.0" "Git Manual"
+.nh
+.ad l
+.ds AD l
 .SH NAME
 git\-cl \- manage named changelists in Git
 .SH SYNOPSIS
@@ -133,9 +136,7 @@ Suppress output (useful in a post\-commit hook)
 Exit with 1 if stale entries were found and 0 if not; errors exit with 2
 
 .SH COMMAND \fI\,'git cl status'\/\fR
-usage: git cl status [\-h] [\-\-include\-no\-cl] [\-\-all] [\-\-no\-untracked]
-                     [\-\-no\-color]
-                     [CHANGELIST ...]
+usage: git cl status [\-h] [\-\-include\-no\-cl] [\-\-all] [\-\-no\-untracked] [\-\-no\-color] [CHANGELIST ...]
 
 Show file changes grouped by changelist. Unassigned files appear under 'No Changelist'.
 
@@ -225,8 +226,7 @@ Name(s) of the changelist(s) to unstage
 Delete the changelist(s) after unstaging
 
 .SH COMMAND \fI\,'git cl commit'\/\fR
-usage: git cl commit [\-h] (\-m MESSAGE | \-F FILE) [\-\-keep]
-                     CHANGELIST [CHANGELIST ...]
+usage: git cl commit [\-h] (\-m MESSAGE | \-F FILE) [\-\-keep] CHANGELIST [CHANGELIST ...]
 
 Stage and commit the tracked files with changes from the specified changelist(s) as a single commit. Untracked files and files without changes are left out. If any named changelist does not exist, nothing is committed. By default, the changelists are deleted after committing unless \-\-keep is used.
 

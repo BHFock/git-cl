@@ -39,8 +39,14 @@ if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
     export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 fi
 
+# Let man wrap the text to the reader's terminal: argparse would otherwise
+# break usage lines at 80 columns, and man would break them again. Fixing
+# the width also keeps the output independent of the current terminal.
+export COLUMNS=10000
+
 # argparse-manpage names subcommands after the program file (git-cl add);
-# users type them as 'git cl add'.
+# users type them as 'git cl add'. Like Git's own man pages, the page is
+# left-aligned and not hyphenated, which reads better in narrow terminals.
 "${generator[@]}" \
     --pyfile "$here/manpage.py" --function parser \
     --project-name git-cl --version "$version" \
@@ -49,4 +55,5 @@ fi
     --manual-title "Git Manual" \
     --include "$here/git-cl.include" |
     sed -e 's/\\fBgit\\-cl\\fR \\fI/\\fBgit cl\\fR \\fI/' \
-        -e "s/'git\\\\-cl /'git cl /" > "$output"
+        -e "s/'git\\\\-cl /'git cl /" \
+        -e '/^\.TH /a .nh\n.ad l\n.ds AD l' > "$output"

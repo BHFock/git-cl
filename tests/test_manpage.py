@@ -13,7 +13,9 @@ What you'll learn:
       docs/man/generate.sh and commit docs/man/git-cl.1.
 
 The test regenerates the page into a temporary file and compares it with
-the committed one, ignoring the header line with date and version. It
+the committed one. It ignores the header line with date and version, and
+the 'usage:' lines, which argparse formats differently in different
+Python versions; changed options still show up in the option sections. It
 needs bash and argparse-manpage (or pipx, which runs it); it is skipped
 where they are not found (for example on Windows).
 
@@ -43,8 +45,13 @@ def can_generate() -> bool:
 
 
 def body(text: str) -> list[str]:
-    """The page without its .TH header, which holds date and version."""
-    return [line for line in text.splitlines() if not line.startswith(".TH ")]
+    """
+    The page without the lines that depend on more than the help texts:
+    the .TH header (date and version) and the 'usage:' lines (Python
+    version).
+    """
+    return [line for line in text.splitlines()
+            if not line.startswith((".TH ", "usage: "))]
 
 
 def run_tests(repo: TestRepo):

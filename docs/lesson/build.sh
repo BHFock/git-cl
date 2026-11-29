@@ -32,7 +32,13 @@ cd "$here"
 
 mkdir -p build
 tmp=".lesson-$ref.md"            # next to lesson.md, so image paths still work
-trap 'rm -f "$tmp"' EXIT
+
+# Keep the browser's temporary profile inside build/ rather than /tmp:
+# browsers installed as snaps (e.g. Firefox on Ubuntu) cannot see /tmp,
+# and the conversion then times out.
+export TMPDIR="$here/build/tmp"
+mkdir -p "$TMPDIR"
+trap 'rm -rf "$tmp" "$TMPDIR"' EXIT
 
 sed -e "s#/git-cl/blob/main/#/git-cl/blob/$ref/#g" \
     -e "s#/BHFock/git-cl/main/#/BHFock/git-cl/$ref/#g" \

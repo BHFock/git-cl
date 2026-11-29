@@ -11,7 +11,7 @@ Slides and practice material for a 30-minute hands-on lesson on git-cl. The less
 
 ## Building the slides
 
-Requires Node.js (for example `conda install -c conda-forge nodejs`) and Chrome, Chromium or Edge. Marp itself is fetched by `npx` on the first run:
+Requires Node.js (for example `conda install -c conda-forge nodejs`) and Chrome, Chromium or Edge. Marp itself is fetched by `npx` on the first run. On Linux, Chromium (`sudo apt install chromium`) is the most reliable browser; Marp uses Firefox only as a fallback. If the browser is not found, point to it with `CHROME_PATH`.
 
 ```
 ./build.sh          # links point to main

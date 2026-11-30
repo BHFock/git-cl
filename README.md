@@ -43,7 +43,7 @@ git-cl is a minimal Git subcommand that brings changelist support to Git. Organi
 pipx install git-changelists
 ```
 
-The PyPI package is named git-changelists to avoid namespace conflicts; it installs the git-cl command. `pip install git-changelists` works too, for example in a virtual environment.
+The PyPI package is named [git-changelists](https://pypi.org/project/git-changelists) to avoid namespace conflicts; it installs the git-cl command. `pip install git-changelists` works too, for example in a virtual environment.
 
 ### Install via curl
 ```

@@ -220,7 +220,7 @@ git cl st
 - Shows Git’s precise two-letter status codes, grouped under each changelist.
 - Files not assigned to any changelist appear under 'No Changelist'.
 
-##### Filtering by changelist name
+#### Filtering by changelist name
 
 You can pass one or more changelist names to show only those specific groups:
 

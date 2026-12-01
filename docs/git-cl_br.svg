@@ -183,7 +183,7 @@
         filter="url(#shadow-branch)"/>
 
   <text x="690" y="150" class="label">
-    feature/bugfix — git cl st
+    bugfix branch — git cl st
   </text>
 
   <!-- bugfix carried over -->
@@ -214,7 +214,7 @@
     Only this changelist is restored on the branch
   </text>
 
-  <!-- Stashed: docs + experiment side by side (below feature/bugfix panel) -->
+  <!-- Stashed: docs + experiment side by side (below bugfix branch panel) -->
   <rect x="670" y="338" width="410" height="96" rx="10"
         fill="#fef8e3" stroke="#e09a20" filter="url(#shadow)"/>
 

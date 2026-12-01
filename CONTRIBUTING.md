@@ -1,12 +1,12 @@
 # Contributing to git-cl
 
-Thanks for your interest in [git-cl](https://github.com/BHFock/git-cl)! This project is **feature complete**. All planned functionality has been implemented. Future development focuses on **maintenance, bug fixes, and usability improvements** rather than new features.
+Thanks for your interest in [git-cl](https://github.com/BHFock/git-cl)! This project is **feature complete**: its scope is settled. Future development focuses on **maintenance, bug fixes, and usability improvements** — which can include small options or commands that round off existing workflows, such as `git cl prune --exit-code` or `git cl move`.
 
 **Best way to help:** Report reproducible bugs or improve documentation.
 
 ## Project Status
 
-git-cl is a feature complete, focused tool with a clear scope. While I appreciate feature ideas, I'm **not actively seeking new functionality** — the tool already does what it was designed to do.
+git-cl is a feature complete, focused tool with a clear scope. While I appreciate feature ideas, I'm **not actively seeking new functionality** — the tool already does what it was designed to do. Changes to existing commands are listed in the [release notes](https://github.com/BHFock/git-cl/releases).
 
 ## How You Can Help
 
@@ -59,11 +59,21 @@ Please **open an issue before writing code**. For a feature complete project, an
 
 By contributing, you agree that your contributions will be licensed under the project's BSD 3-Clause License.
 
+## Versioning
+
+Releases use `MAJOR.MINOR.PATCH`:
+
+- **Patch:** bug fixes, documentation, and changes that make git-cl behave as documented.
+- **Minor:** new commands and options, and other changes to existing commands. Changes that scripts may need to react to are marked as **Behaviour change** in the [release notes](https://github.com/BHFock/git-cl/releases).
+- **Major:** removing a command or option, or changing the meaning of the metadata files (see [Metadata Compatibility](docs/design-notes.md#metadata-compatibility)).
+
+The text output of git-cl is not covered by these rules; see [External Integrations](#external-integrations).
+
 ## What I'm Not Looking For
 
 To keep git-cl simple and maintainable, I don't plan to add:
 
-- New features or commands
+- Commands or features proposed from outside without prior discussion
 - Major architectural changes
 - Alternative file formats or storage backends
 - GUI or web interfaces as part of this repository

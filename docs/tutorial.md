@@ -163,7 +163,30 @@ curl -fsSL https://raw.githubusercontent.com/BHFock/git-cl/main/contrib/completi
 
 Otherwise, for example in Git Bash on Windows, save it anywhere and add `source /path/to/git-cl.bash` to your `~/.bashrc`, after the line that loads Git's completion. Open a new terminal, then try `git cl <Tab>`. To remove it, delete the file (and the `source` line).
 
-The file is not part of the PyPI package and has no version number; it is taken from `main`.
+### Optional: Tab completion in zsh
+
+[contrib/completion/_git-cl](https://github.com/BHFock/git-cl/blob/main/contrib/completion/_git-cl) does the same for zsh, the default shell on macOS, and shows a short description next to each command and option. It builds on the Git completion that comes with zsh.
+
+Save the file under the name `_git-cl` in a directory of your choice:
+
+```
+mkdir -p ~/.zsh/completions
+curl -fsSL https://raw.githubusercontent.com/BHFock/git-cl/main/contrib/completion/_git-cl \
+     -o ~/.zsh/completions/_git-cl
+```
+
+Then add the directory to `fpath` in your `~/.zshrc`, before the line that runs `compinit`. If your `~/.zshrc` has no such line, add both:
+
+```
+fpath=(~/.zsh/completions $fpath)
+autoload -Uz compinit && compinit
+```
+
+Open a new terminal, then try `git cl <Tab>`. zsh caches the completions it has found; if nothing is offered, run `rm -f ~/.zcompdump*` and open another terminal. To remove it, delete the file and the `fpath` line.
+
+If you load Git's own `git-completion.zsh` instead of the completion that comes with zsh, this file is not used.
+
+Neither completion file is part of the PyPI package or has a version number; they are taken from `main`.
 
 
 [↑ Back to top](#git-cl-a-git-subcommand-for-changelist-management)

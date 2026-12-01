@@ -1,0 +1,185 @@
+#compdef git-cl
+#description group changed files into named changelists
+
+# Zsh completion for git-cl (https://github.com/BHFock/git-cl)
+#
+# Completes the commands of 'git cl', their options, changelist names and
+# branch names. File arguments fall back to ordinary file name completion.
+# Works with the Git completion that comes with zsh, which hands 'git cl'
+# over to the function _git-cl defined here. Also completes 'git-cl' typed
+# on its own.
+#
+# Installation: save this file under the name _git-cl in a directory that
+# is in $fpath before compinit runs. For example:
+#
+#   mkdir -p ~/.zsh/completions
+#   cp _git-cl ~/.zsh/completions/
+#
+# and in ~/.zshrc, before the line that runs compinit (add that line if
+# there is none):
+#
+#   fpath=(~/.zsh/completions $fpath)
+#   autoload -Uz compinit && compinit
+#
+# zsh caches what it finds in $fpath. If 'git cl <Tab>' offers nothing in
+# a new terminal, run 'rm -f ~/.zcompdump*' and open another one.
+
+# Offer the names of active ("cl.json") or stashed ("cl-stashes.json")
+# changelists. Offers nothing if the file is missing or damaged.
+(( $+functions[__git_cl_names] )) ||
+__git_cl_names () {
+  local git_dir expl
+  local -a names
+  git_dir=$(git rev-parse --git-dir 2>/dev/null) || return 1
+  [[ -s $git_dir/$1 ]] || return 1
+  names=( ${(f)"$(python3 -c '
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        data = json.load(handle)
+    print("\n".join(name for name in data if isinstance(name, str)))
+except (OSError, ValueError, TypeError):
+    pass
+' "$git_dir/$1" 2>/dev/null)"} )
+  _wanted changelists expl "$2" compadd -a names
+}
+
+(( $+functions[__git_cl_active] )) ||
+__git_cl_active () {
+  __git_cl_names cl.json 'changelist'
+}
+
+(( $+functions[__git_cl_stashed] )) ||
+__git_cl_stashed () {
+  __git_cl_names cl-stashes.json 'stashed changelist'
+}
+
+(( $+functions[__git_cl_branches] )) ||
+__git_cl_branches () {
+  local expl
+  local -a branches
+  branches=( ${(f)"$(git for-each-ref --format='%(refname:short)' \
+    refs/heads 2>/dev/null)"} )
+  _wanted branches expl 'base branch' compadd -a branches
+}
+
+_git-cl () {
+  local curcontext=$curcontext state line ret=1
+  typeset -A opt_args
+
+  _arguments -C \
+    ': :->command' \
+    '*:: :->argument' && return
+
+  case $state in
+  (command)
+    local -a commands
+    commands=(
+      'add:add files to a named changelist'
+      'remove:remove files from any changelist'
+      'move:rename a changelist or merge it into another'
+      'delete:delete one or more changelists'
+      'status:show file changes grouped by changelist'
+      'diff:show git diff for one or more changelists'
+      'stage:stage tracked files from one or more changelists'
+      'unstage:unstage tracked files from one or more changelists'
+      'commit:commit tracked files from one or more changelists'
+      'checkout:checkout (revert) files from changelists'
+      'stash:stash changes in changelist(s)'
+      'unstash:restore stashed changelist(s)'
+      'branch:create a branch from a changelist'
+      'prune:remove files without changes from all changelists'
+      'help:show a summary of the commands'
+    )
+    _describe -t commands 'git-cl command' commands && ret=0
+    ;;
+  (argument)
+    curcontext=${curcontext%:*:*}:git-cl-$words[1]:
+    case $words[1] in
+    (add|a)
+      _arguments \
+        '1:changelist:__git_cl_active' \
+        '*:file:_files' && ret=0
+      ;;
+    (remove|r|rm)
+      _arguments \
+        '*:file:_files' && ret=0
+      ;;
+    (move|mv)
+      _arguments \
+        '1:changelist:__git_cl_active' \
+        '2:target changelist:__git_cl_active' && ret=0
+      ;;
+    (delete|del)
+      _arguments \
+        '--all[delete all changelists]' \
+        '*:changelist:__git_cl_active' && ret=0
+      ;;
+    (status|s|st)
+      _arguments \
+        '--include-no-cl[also show files not in any changelist]' \
+        '--no-untracked[hide untracked files]' \
+        '--no-color[disable coloured output]' \
+        '*:changelist:__git_cl_active' && ret=0
+      ;;
+    (diff)
+      _arguments \
+        '--staged[show staged changes]' \
+        '--both[show unstaged and staged changes]' \
+        '*:changelist:__git_cl_active' && ret=0
+      ;;
+    (stage|unstage)
+      _arguments \
+        '--delete[delete the changelists afterwards]' \
+        '*:changelist:__git_cl_active' && ret=0
+      ;;
+    (commit|ci)
+      _arguments \
+        '(-m --message -F --file)'{-m+,--message=}'[commit message]:message: ' \
+        '(-m --message -F --file)'{-F+,--file=}'[read commit message from file]:file:_files' \
+        '--keep[keep the changelists after committing]' \
+        '*:changelist:__git_cl_active' && ret=0
+      ;;
+    (checkout|co)
+      _arguments \
+        '--delete[delete the changelists after checkout]' \
+        '(-f --force)'{-f,--force}'[skip confirmation prompt]' \
+        '*:changelist:__git_cl_active' && ret=0
+      ;;
+    (stash|sh)
+      _arguments \
+        '(1)--all[stash all active changelists]' \
+        '(--all)1:changelist:__git_cl_active' && ret=0
+      ;;
+    (unstash|us)
+      _arguments \
+        '(1)--all[unstash all stashed changelists]' \
+        '--force[skip the checks for changes and branch]' \
+        '(--all)1:stashed changelist:__git_cl_stashed' && ret=0
+      ;;
+    (branch|br)
+      _arguments \
+        '--from=[create the branch from this base branch]:base branch:__git_cl_branches' \
+        '1:changelist:__git_cl_active' \
+        '2:new branch name (default\: changelist name): ' && ret=0
+      ;;
+    (prune)
+      _arguments \
+        '(-n --dry-run)'{-n,--dry-run}'[show what would be removed]' \
+        '(-q --quiet)'{-q,--quiet}'[suppress output]' \
+        '--exit-code[exit with 1 if stale entries were found]' && ret=0
+      ;;
+    (help)
+      ret=0
+      ;;
+    (*)
+      _message "unknown git-cl command: $words[1]"
+      ;;
+    esac
+    ;;
+  esac
+
+  return ret
+}
+
+_git-cl "$@"

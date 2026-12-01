@@ -467,6 +467,8 @@ You can explore all available commands directly from your terminal:
 git cl help
 ```
 
+`git cl -h` shows the same.
+
 To see help for a specific command — including its available options — add `-h` after the command name:
 
 ```
@@ -767,7 +769,9 @@ For more step-by-step examples, each test script in the [test suite](https://git
 
 ## 5. FAQ & Common Pitfalls
 
-### How do I move a file from one changelist to another?
+### Organising changelists
+
+#### How do I move a file from one changelist to another?
 
 Just run [git cl add](#21-add-files-to-a-changelist) with the new changelist name. You don't need to remove it from the old one manually.
 
@@ -777,7 +781,7 @@ git cl add new-list path/to/file
 
 This automatically reassigns the file to new-list.
 
-### How do I rename a changelist?
+#### How do I rename a changelist?
 
 Use [git cl mv](#34-rename-or-merge-changelists) with the new name. If a changelist with that name already exists, the files are merged into it instead.
 
@@ -785,7 +789,38 @@ Use [git cl mv](#34-rename-or-merge-changelists) with the new name. If a changel
 git cl mv old-name new-name
 ```
 
-### Why are changelists deleted after I commit?
+#### Can I reuse a changelist name later?
+
+Yes. If the changelist was deleted after a stage or commit, you can create a new one with the same name — it's just a label, not a persistent identity.
+
+#### How do I add currently staged files to a changelist?
+
+`git-cl` doesn't have a dedicated command for this, but you can use git's own tooling:
+
+```
+git cl add my-changelist $(git diff --staged --name-only)
+```
+
+Run it from the repository root, because `git diff --name-only` prints paths relative to the root. The shell splits the list at spaces, so for file names with spaces add those files by name. This is useful when you've already staged a meaningful set of changes and want to capture that grouping as a changelist. The files remain staged in git's index — if you also want to unstage them, follow up with git cl unstage my-changelist.
+
+#### Can git-cl split changes within a single file across multiple changelists?
+
+No. A file can only belong to one changelist at a time. For patch-level splitting within a file, select hunks with `git add -p` and finish with a plain `git commit`:
+
+```
+git add -p src/core.py
+git commit -m "Fix typo"
+```
+
+The file stays in its changelist with its remaining changes. Note that `git cl stage`, `git cl commit`, `git cl unstage` and `git cl stash` always act on whole files and override a hunk selection, so commit the selection first.
+
+#### Are changelists shared between team members?
+
+No. Changelists are stored locally in `.git/cl.json` and are not version-controlled or shared via Git. They’re like personal sticky notes on your working directory and visible only to you.
+
+### Staging and committing
+
+#### Why are changelists deleted after I commit?
 
 [git cl commit](#25-commit-a-changelist) always deletes the changelist after committing, unless you explicitly use the `--keep` flag:
 
@@ -803,11 +838,11 @@ git cl checkout my-list --delete
 
 This way, you can choose whether the changelist sticks around after staging or reverting.
 
-### How do I keep changelists up to date automatically?
+#### How do I keep changelists up to date automatically?
 
 Set up a post-commit hook that runs [git cl prune](#33-prune-stale-entries) after every commit. See [Optional: Prune automatically after every commit](#optional-prune-automatically-after-every-commit) in the installation section.
 
-### Why aren’t untracked files included when I stage or commit a changelist?
+#### Why aren’t untracked files included when I stage or commit a changelist?
 
 `git cl` only stages or commits files already tracked by Git.
 
@@ -820,7 +855,7 @@ git add my-file.txt
 git cl stage my-changelist
 ```
 
-### How do I commit a deleted or renamed file?
+#### How do I commit a deleted or renamed file?
 
 A deleted tracked file (`[ D]` or `[D ]`) is a change like any other. Add it to a changelist, and `git cl stage` and `git cl commit` include the deletion.
 
@@ -834,11 +869,9 @@ git cl commit my-changelist -m "Rename old-name.txt"
 
 `git cl status` shows the old path as `[D ]` and the new path as `[R ]`. If only one of them is in a changelist, `git cl status` and `git cl commit` print a note with the `git cl add` command for the other side. Committing only one side commits just the deletion or just the new file, and leaves the other side staged.
 
-### Are changelists shared between team members?
+### Branches, stashes and worktrees
 
-No. Changelists are stored locally in `.git/cl.json` and are not version-controlled or shared via Git. They’re like personal sticky notes on your working directory and visible only to you.
-
-### Do changelists persist when switching branches?
+#### Do changelists persist when switching branches?
 
 Yes — changelists are local and independent of [branches](https://git-scm.com/docs/git-branch). This means:
 
@@ -851,15 +884,15 @@ If things get messy, delete a stale changelist:
 git cl delete old-list
 ```
 
-### How do I pause work in progress without committing?
+#### How do I pause work in progress without committing?
 
 Use `git cl stash <name>`, then switch branches and [git cl unstash](#31-stash-and-unstash-changelists) when ready.
 
-### Why does git cl branch refuse to run?
+#### Why does git cl branch refuse to run?
 
 [git cl branch](#32-create-a-branch-from-a-changelist) stops if you have modified tracked files that are not in any changelist. It only stashes the files in changelists, so unassigned changes would be carried onto the new branch along with the changelist you chose. Untracked files outside any changelist do not stop it; they simply stay in your working directory. Run [git cl status](#22-view-status-by-changelist) to see what is listed under 'No Changelist', then add those files to a changelist, commit them, or discard them, and try again. It also stops if one of your changelists cannot be stashed; the message lists the files, and [Section 3.2](#32-create-a-branch-from-a-changelist) explains why.
 
-### How do I get my other changelists back after git cl branch?
+#### How do I get my other changelists back after git cl branch?
 
 [git cl branch](#32-create-a-branch-from-a-changelist) leaves the other changelists stashed; `git cl status` lists them under 'Stashed Changelists'. To continue one of them where it came from, commit or stash the work on the new branch, switch back and unstash it:
 
@@ -871,17 +904,23 @@ git cl unstash tests
 
 On the branch a changelist was stashed from, `git cl unstash` works even if you have other changes there. Onto any other branch, including the new one, it refuses while that branch has uncommitted changes, so that the two pieces of work do not mix. If you want them together, use `git cl unstash <name> --force`.
 
-### Why do git-cl commands refuse during a merge conflict?
-
-While any file in the repository has a merge conflict (`[UU]`, `[AA]` and similar), `git cl stage`, `unstage`, `commit`, `checkout`, `stash` and `unstash` refuse to run, even for changelists that do not contain the conflicted file. Running Git commands on a half-merged repository would fail with unclear errors or leave it in an unclear state. Resolve the conflicts first and mark them as resolved with `git add`; the message tells you how to complete or abort the merge, rebase or cherry-pick if one is in progress. `git cl status`, `diff`, `add`, `remove` and `delete` keep working, so you can still reorganise your changelists.
-
-### Why does git cl stash refuse my changelist?
+#### Why does git cl stash refuse my changelist?
 
 Git's stash can only set aside files with unstaged changes, newly added files and untracked files. If a changelist contains a file that has only staged changes or no changes at all, [git cl stash](#31-stash-and-unstash-changelists) refuses the whole changelist and lists the files that are in the way. Commit or unstage them, or move them out of the changelist with [git cl remove](#26-remove-files-from-changelists). If the files have no changes left, [git cl prune](#33-prune-stale-entries) removes them from all changelists at once.
 
 Git cannot stash at all while a file is marked with `git add -N` (`[ A]`), even if the file is in another changelist or in none. `git cl stash` and `git cl branch` therefore refuse and list such files. Add them with `git add`, or unmark them with `git rm --cached`, which leaves the file in place as untracked.
 
-### Why don’t I see all files in git cl status?
+#### Do changelists work with Git worktrees?
+
+Yes. Each worktree has its own independent set of changelists — changes made in one worktree are not visible in another. This means you can use git-cl freely in each worktree without them interfering with each other.
+
+### Problems and limits
+
+#### Why do git-cl commands refuse during a merge conflict?
+
+While any file in the repository has a merge conflict (`[UU]`, `[AA]` and similar), `git cl stage`, `unstage`, `commit`, `checkout`, `stash` and `unstash` refuse to run, even for changelists that do not contain the conflicted file. Running Git commands on a half-merged repository would fail with unclear errors or leave it in an unclear state. Resolve the conflicts first and mark them as resolved with `git add`; the message tells you how to complete or abort the merge, rebase or cherry-pick if one is in progress. `git cl status`, `diff`, `add`, `remove` and `delete` keep working, so you can still reorganise your changelists.
+
+#### Why don’t I see all files in git cl status?
 
 [git cl status](#22-view-status-by-changelist) shows every file that Git reports a status for, with every status code. A file can still be missing from the output for one of these reasons:
 
@@ -890,42 +929,13 @@ Git cannot stash at all while a file is marked with `git add -N` (`[ A]`), even 
 - The file is ignored by `.gitignore`. Like `git status`, git-cl does not list ignored files.
 - The file has no changes and is in no changelist. Only files in a changelist are shown without changes, as `[  ]`.
 
-### Can I reuse a changelist name later?
-
-Yes. If the changelist was deleted after a stage or commit, you can create a new one with the same name — it's just a label, not a persistent identity.
-
-### Can git-cl split changes within a single file across multiple changelists?
-
-No. A file can only belong to one changelist at a time. For patch-level splitting within a file, select hunks with `git add -p` and finish with a plain `git commit`:
-
-```
-git add -p src/core.py
-git commit -m "Fix typo"
-```
-
-The file stays in its changelist with its remaining changes. Note that `git cl stage`, `git cl commit`, `git cl unstage` and `git cl stash` always act on whole files and override a hunk selection, so commit the selection first.
-
-### How do I add currently staged files to a changelist?
-
-`git-cl` doesn't have a dedicated command for this, but you can use git's own tooling:
-
-```
-git cl add my-changelist $(git diff --staged --name-only)
-```
-
-Run it from the repository root, because `git diff --name-only` prints paths relative to the root. The shell splits the list at spaces, so for file names with spaces add those files by name. This is useful when you've already staged a meaningful set of changes and want to capture that grouping as a changelist. The files remain staged in git's index — if you also want to unstage them, follow up with git cl unstage my-changelist.
-
-### Do changelists work with Git worktrees?
-
-Yes. Each worktree has its own independent set of changelists — changes made in one worktree are not visible in another. This means you can use git-cl freely in each worktree without them interfering with each other.
-
-### Can I add a submodule to a changelist?
+#### Can I add a submodule to a changelist?
 
 No. A submodule is a separate repository, and changelists contain files only, just as they never contain directories. To group files inside a submodule, run git-cl in the submodule itself; it keeps its own changelists there. To record a new commit of the submodule in this repository, use plain Git: `git add <submodule>` and `git commit`.
 
 `git cl branch` ignores uncommitted changes inside a submodule, because they belong to the submodule's own repository. A new commit in the submodule does stop it, as it would otherwise move to the new branch unnoticed.
 
-### What if git-cl reports that cl.json cannot be used?
+#### What if git-cl reports that cl.json cannot be used?
 
 git-cl stops when `.git/cl.json` or `.git/cl-stashes.json` is damaged, for example after editing it by hand, so that it does not overwrite the file and lose your changelists. Repair the file, or move it aside as the error message suggests, for example:
 
@@ -935,7 +945,7 @@ mv .git/cl.json .git/cl.json.broken
 
 git-cl then starts without changelists; your files are not affected. If you move `cl-stashes.json` aside, git-cl forgets its stashed changelists, but their changes stay in `git stash list`.
 
-### How do I check which version of git-cl is installed?
+#### How do I check which version of git-cl is installed?
 
 Run:
 
@@ -964,13 +974,13 @@ This prints `git-cl` followed by the installed version number. [git cl help](#29
 | Commit using message from file  | `git cl commit <name>... -F message.txt [--keep]`         |               |
 | Revert changelist to HEAD       | `git cl checkout <name>... [--force] [--delete]`          | `git cl co`   |
 | Remove files from changelists   | `git cl remove <file1> <file2> ...`                       | `git cl rm`, `git cl r` |
-| Delete changelists              | `git cl delete <name1> <name2> ...`                       | `git cl del`  | 
+| Delete changelists              | `git cl delete <name1> <name2> ...` or `git cl delete --all` | `git cl del`  |
 | Rename or merge a changelist    | `git cl move <name> <target>`                             | `git cl mv`   |
 | Prune stale entries             | `git cl prune [--dry-run] [--quiet] [--exit-code]`        |               |
 | Stash a changelist              | `git cl stash <name>` or `git cl stash --all`            | `git cl sh`   |
 | Unstash a changelist            | `git cl unstash <name> [--force]` or `git cl unstash --all` | `git cl us`   |
 | Create branch from changelist   | `git cl branch <name> [<branch>] [--from <base>]`         | `git cl br`   |
-| Show help                       | `git cl help`                                             |               |
+| Show help                       | `git cl help` or `git cl -h`                              |               |
 
 ### 6.2 Git Status Code Reference
 

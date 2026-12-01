@@ -9,6 +9,7 @@ Covers:
     Nothing to do            — exit code 0
     Warnings                 — on stderr, exit code stays 0
     Invalid usage            — exit code 2 (from argparse)
+    Help                     — 'git cl -h' shows the help, exit code 0
 
 What you'll learn:
     - git-cl can be used in scripts: 'git cl commit docs -m "..." && git push'
@@ -217,6 +218,13 @@ def run_tests(repo: TestRepo):
     repo.assert_exit_code(2, "missing argument gives exit code 2")
     repo.assert_in("usage: git cl branch", repo.last_stderr,
                    "the usage line names the subcommand")
+
+    repo.section("Help: exit code 0")
+
+    repo.run("git cl -h")
+    repo.assert_exit_code(0, "git cl -h succeeds")
+    repo.assert_in("Commands:", repo.last_stdout,
+                   "git cl -h shows the command list, like git cl help")
 
 
 # =================================================================

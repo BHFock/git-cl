@@ -104,7 +104,7 @@ Both files are stored inside `.git/` and are not version-controlled. All paths a
 
 Four principles guided the implementation:
 
-*Wrap, don't reimplement.* git-cl delegates all version control operations to native Git commands. Status detection uses `git status --porcelain`, stashing uses `git stash push`, and branch creation uses `git checkout -b`. This keeps the tool lightweight and ensures it benefits from Git's own correctness and performance.
+*Wrap, don't reimplement.* git-cl delegates all version control operations to native Git commands. Status detection uses `git status --porcelain -z`, stashing uses `git stash push`, and branch creation uses `git checkout -b`. This keeps the tool lightweight and ensures it benefits from Git's own correctness and performance.
 
 *Single file, zero dependencies.* The entire implementation is a single Python script with no external dependencies beyond Python 3.9+ and Git. Besides installation from PyPI, this allows installation by downloading one file, making it suitable for restricted or air-gapped environments.
 

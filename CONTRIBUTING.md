@@ -41,6 +41,7 @@ If you want to build a GUI integration, everything you need is available:
 - The changelist data is stored in `.git/cl.json`; stashed changelists move to `.git/cl-stashes.json` until they are unstashed — read both for a complete picture
 - Combine it with standard `git status` output for a full picture of the working tree
 - Call `git cl add`, `git cl stage`, `git cl commit`, `git cl stash`, `git cl branch` etc. directly for all operations
+- Rely on exit codes and the metadata files, not on the text output of git-cl: messages and the layout of `git cl status` are written for people and may change in any release
 
 If you build a GUI integration, open an issue — I'll link to it from the README's Ecosystem section.
 

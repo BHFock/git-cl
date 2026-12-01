@@ -16,8 +16,8 @@ The slides are attached as a PDF to each release from 1.8.0 onwards: see the [la
 Requires Node.js (for example `conda install -c conda-forge nodejs`) and Chrome, Chromium or Edge. Marp itself is fetched by `npx` on the first run. On Linux, Chromium (`sudo apt install chromium`) is the most reliable browser; Marp uses Firefox only as a fallback. If the browser is not found, point to it with `CHROME_PATH`.
 
 ```
-./build.sh          # links point to main
-./build.sh 1.9.1    # links point to the tag 1.9.1
+./build.sh                                    # links point to main
+./build.sh "$(git describe --tags --abbrev=0)"   # links point to the latest tag
 ```
 
 The PDF is written to `build/`, which is not tracked. For each published release, the [lesson workflow](../../.github/workflows/lesson.yml) builds the PDF and attaches it to the release.

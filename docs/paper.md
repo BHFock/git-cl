@@ -40,7 +40,7 @@ The *staging area* (index) allows selective preparation of commits, but supports
 
 *git worktree* [8] allows multiple working directories linked to the same repository, each with its own checked-out branch. This enables genuinely parallel work, but at the cost of maintaining separate directory trees. For small, interleaved changes — a quick fix alongside a feature — a full worktree is often disproportionately heavyweight.
 
-*Branches* are Git's primary model for isolating parallel work. However, branching requires either committing or stashing current changes before switching context. For exploratory or early-stage work where the scope is not yet clear, the overhead of creating and managing branches can discourage their use.
+*Branches* are Git's primary model for isolating parallel work, and creating one is cheap. Switching between branches, however, requires a clean working directory, so uncommitted changes must first be committed or stashed. A branch also has to be chosen before work begins, often before the scope of a change is clear.
 
 ### 2.3 Post-Commit Cleanup
 
@@ -50,7 +50,7 @@ However, these tools place the organisational burden at the end of the workflow 
 
 ### 2.4 GUI and IDE Implementations
 
-The utility of changelists has been recognised by several integrated development environments. The JetBrains suite (IntelliJ IDEA, PyCharm) provides a "Changelists" feature that allows logical grouping of modified files within the IDE [11]. An entire changelist can also be shelved; the shelf is stored as a patch that is managed by the IDE and applied through it [12]. Various VS Code extensions attempt similar functionality.
+The utility of changelists has been recognised by several integrated development environments. The JetBrains suite (IntelliJ IDEA, PyCharm) provides a "Changelists" feature that allows logical grouping of uncommitted changes within the IDE; changes can be assigned to changelists down to individual changed lines [11]. An entire changelist can also be shelved; the shelf is stored as a patch that is managed by the IDE and applied through it [12]. Various VS Code extensions attempt similar functionality.
 
 However, these implementations are accessible only through their respective graphical interfaces. A developer who organises files into changelists within an IDE cannot access or manipulate those groupings from the command line. For workflows that rely on terminal-based Git usage — or that alternate between editors — this creates a fragmentation where changelist state depends on which tool is currently open.
 
@@ -60,20 +60,20 @@ git-cl addresses this by providing a CLI-native implementation whose metadata, s
 
 git-cl occupies a distinct position among these approaches. It provides the named, persistent grouping of Subversion's changelists, adapted for Git's distributed model. It maintains organisational context across sessions — without requiring files to be committed to a branch, shelved in the stash, or separated into worktrees.
 
-Setting a group of files aside as a whole is not unique to git-cl: Perforce and JetBrains IDEs offer this through shelving. What distinguishes git-cl is the combination: it builds on Git, works from the command line independently of any editor, and can promote a changelist to a branch. Unlike Perforce shelves, git-cl's stashes are local and cannot be shared with other users. Table 1 summarises the key differences.
+Setting a group of files aside as a whole is not unique to git-cl: Perforce and JetBrains IDEs offer this through shelving. What distinguishes git-cl is the combination: it builds on Git, works from the command line independently of any editor, and can promote a changelist to a branch. Unlike Perforce shelves, which are stored on the server, git-cl's stashes are kept in the local repository; sharing them is not part of its design. Table 1 summarises the key differences.
 
 *Table 1: Comparison of approaches to managing concurrent changes*
 
-| Approach | Persistent groups | Named groups | Stash by group | Branch promotion | Interface | Editor-independent |
-|---|---|---|---|---|---|---|
-| SVN changelists | Yes | Yes | Experimental | No | CLI | Yes |
-| Perforce changelists | Yes | Yes (numbered) | Yes | No | CLI/GUI | Yes |
-| git stash | No | No | No | No | CLI | Yes |
-| git add --patch | No | No | No | No | CLI | Yes |
-| git worktree | N/A | N/A | N/A | N/A | CLI | Yes |
-| git rebase -i | N/A | N/A | N/A | N/A | CLI | Yes |
-| JetBrains changelists | Yes | Yes | Yes | No | GUI | No |
-| **git-cl** | **Yes** | **Yes** | **Yes** | **Yes** | **CLI** | **Yes** |
+| Approach | Granularity | Persistent groups | Named groups | Stash by group | Branch promotion | Interface | Editor-independent |
+|---|---|---|---|---|---|---|---|
+| SVN changelists | File | Yes | Yes | Experimental | No | CLI | Yes |
+| Perforce changelists | File | Yes | Yes (numbered) | Yes | No | CLI/GUI | Yes |
+| git stash | File or hunk | No | No | No | No | CLI | Yes |
+| git add --patch | Hunk | No | No | No | No | CLI | Yes |
+| git worktree | N/A | N/A | N/A | N/A | N/A | CLI | Yes |
+| git rebase -i | N/A | N/A | N/A | N/A | N/A | CLI | Yes |
+| JetBrains changelists | Line | Yes | Yes | Yes | No | GUI | No |
+| **git-cl** | **File** | **Yes** | **Yes** | **Yes** | **Yes** | **CLI** | **Yes** |
 
 ## 3. Design and Implementation
 
@@ -136,7 +136,7 @@ This section illustrates three workflows enabled by git-cl: organising changes f
 
 ### 4.1 Pre-Staging Review
 
-In a standard Git workflow, `git status` presents a flat list of modified files. In active development across multiple concerns, this list can grow to dozens of files with no indication of which changes belong to which task. The developer must reconstruct this mapping mentally at commit time.
+In a standard Git workflow, `git status` presents a flat list of modified files. In active development across multiple concerns, this list can grow to dozens of files with no indication of which files belong to which task. The developer must reconstruct this mapping mentally at commit time.
 
 git-cl addresses this by allowing developers to assign files to named changelists as they work. Consider a developer making changes across preprocessing logic, visualisation code, and tests. Using git-cl, they organise their working directory:
 
@@ -146,7 +146,7 @@ git cl add visualisation plot.py charts.py
 git cl add tests test.py
 ```
 
-Running `git cl status` now shows changes grouped by intent rather than as a flat list. The developer can review each group, verify that no files are misplaced, and then stage and commit one changelist at a time:
+Running `git cl status` now shows the changed files grouped by intent rather than as a flat list. The developer can review each group, verify that no files are misplaced, and then stage and commit one changelist at a time:
 
 ```
 git cl stage preprocessing
@@ -167,7 +167,7 @@ This amounts to a self-review step embedded in the working directory. Rather tha
 
 Section 4.1 groups files by *what* they change. The same mechanism can group them by *how far they have got*. Before a change is committed, its files typically pass several checks: the tests pass, the results agree with a reference, the diff has been read. In a standard Git workflow, the progress of each file through these checks exists only in the developer's memory; `git status` reports that a file is modified, not whether it has been checked.
 
-Review stages make this progress explicit. Each stage is a changelist named after the check its files have passed, and together the stages form a lightweight state machine:
+Review stages make this progress explicit. Each stage is a changelist named after the check its files have passed, so progress is tracked per file: a file that has passed a check moves on as a whole. Together the stages form a lightweight state machine:
 
 - **States** are changelists. Their names, number, and order are chosen by the developer; no configuration is needed.
 - **Transitions** are made with `git cl add`. Because a file belongs to at most one changelist, adding it to the next stage removes it from the previous one. `git cl move` advances a whole stage at once: it renames the changelist, or merges it into the next stage if that already exists.
@@ -189,7 +189,7 @@ git cl move reference_ok reviewed
 git cl commit reviewed -m "Speed up the solver"
 ```
 
-The stage names record what has been checked. They may be numbered levels, named checks such as `linted` or `profiled`, or approvals such as `self_review_ok` and `ai_review_ok`. The last becomes more relevant as more code is generated by AI assistants and has to be reviewed before it is committed.
+The stage names record what has been checked. They may be numbered levels, named checks such as `linted` or `profiled`, or approvals such as `self_review_ok` and `ai_review_ok`. The last records that the file has been reviewed by an AI assistant, a check that fits naturally as a stage of its own alongside the developer's own review.
 
 Review stages complement rather than replace continuous integration and code review. Those act on commits and pull requests; review stages act earlier, on individual files in the working directory, before anything is staged. The concept needs no dedicated support beyond the rule that a file belongs to one changelist at a time. It is a way of using the pre-staging layer rather than a separate feature, and it applies equally to other changelist implementations that follow this rule, such as Subversion's. git-cl adds the means to advance a whole stage and to commit the final one with a single command each.
 
@@ -215,13 +215,13 @@ This workflow removes the need to predict scope upfront. Developers can organise
 
 ## 5. Discussion and Conclusion
 
-**File-level abstraction.** git-cl operates at file level rather than hunk level. This reflects how developers typically think during active coding — grouping files by task rather than selecting individual hunks. For finer-grained staging within a file, Git's `git add -p` remains available and complementary.
+**File-level abstraction.** git-cl assigns whole files to changelists, whereas JetBrains IDEs can also assign individual changed lines [11]. The choice follows from where git-cl runs. An IDE observes every edit and can keep track of a changed line as the surrounding code moves; a command-line tool only sees the working directory between commands, where a hunk has no stable identity, as its position and extent change with every edit. A file path, by contrast, stays stable for as long as the file exists. File-level grouping also keeps the model easy to follow: each file is in at most one changelist, `git cl status` shows the complete state in a single listing, and every operation maps onto Git commands that accept paths. For the occasional file that contains changes for two tasks, `git add -p` remains available and complementary.
 
 **Limitations.** git-cl targets single-user, local workflows. File locking uses platform-specific mechanisms (`fcntl` on Unix, `msvcrt` on Windows), and the tool is tested on both platforms via continuous integration. The tool does not validate changelist contents against branch state — a changelist may reference files that do not exist after switching branches. `git cl prune` removes such entries, together with entries for files that have no changes left, for example after a commit made outside git-cl; it can run automatically from a post-commit hook. Missing files are an accepted constraint for a tool designed for local developer workflows rather than shared environments.
 
-**Availability.** git-cl is freely available at [https://github.com/BHFock/git-cl](https://github.com/BHFock/git-cl) under the BSD-3-Clause licence and archived on Zenodo (DOI: [10.5281/zenodo.18722077](https://doi.org/10.5281/zenodo.18722077)). It can be installed from PyPI as the package `git-changelists` or by downloading a single Python file, and has no dependencies beyond Python 3.9+ and Git. Documentation includes a tutorial with worked examples [13], design notes describing the technical architecture [14], a manual page, completion for bash and zsh, and a 30-minute hands-on lesson with exercises.
+**Availability.** git-cl is freely available at [https://github.com/BHFock/git-cl](https://github.com/BHFock/git-cl) under the BSD-3-Clause licence and archived on Zenodo (DOI: [10.5281/zenodo.18722077](https://doi.org/10.5281/zenodo.18722077)). It can be installed from PyPI as the package `git-changelists` or by downloading a single Python file, and has no dependencies beyond Python 3.9+ and Git. Documentation includes a tutorial with worked examples [13], design notes describing the technical architecture [14], a manual page, completion for bash and zsh, and a 30-minute hands-on lesson with exercises [15].
 
-**Testing.** The repository includes an integration test suite covering all commands. Tests are implemented in Python, operate on temporary Git repositories, and run in continuous integration on Linux and Windows with the oldest and the newest supported Python version. They can be exported as standalone shell scripts for use as worked examples [15].
+**Testing.** The repository includes an integration test suite covering all commands. Tests are implemented in Python, operate on temporary Git repositories, and run in continuous integration on Linux and Windows with the oldest and the newest supported Python version. The suite is also run by hand on macOS with the system Python and Apple's Git. Tests can be exported as standalone shell scripts for use as worked examples [16].
 
 **Future directions.** git-cl is feature complete. Development focuses on robustness — for example unusual file names, symbolic links, submodules, and case-insensitive file systems — and on documentation; new commands are added only where they round off existing workflows. git-cl's JSON metadata format is deliberately simple and human-readable. IDE plugins or GUI tools could adopt this format to provide a seamless experience across terminal and graphical interfaces, without requiring git-cl itself as a dependency.
 
@@ -257,7 +257,9 @@ This workflow removes the need to predict scope upfront. Developers can organise
 
 [14] git-cl Design Notes. https://github.com/BHFock/git-cl/blob/main/docs/design-notes.md
 
-[15] git-cl Test Suite. https://github.com/BHFock/git-cl/blob/main/tests/README.md
+[15] git-cl Lesson. https://github.com/BHFock/git-cl/blob/main/docs/lesson/README.md
+
+[16] git-cl Test Suite. https://github.com/BHFock/git-cl/blob/main/tests/README.md
 
 ## Acknowledgement
 

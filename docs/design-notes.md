@@ -153,7 +153,7 @@ This section includes the definition of the main functions callable in git-cl. T
 
 This section includes the `main` function which serves as the entry point. It uses [argparse](https://docs.python.org/3/library/argparse.html) to define the user interface for subcommands like add, status, commit, branch, etc.
 
-This section also includes the definition of the command line help. Defining the help via `argparse` means that the main help command is available via `git cl help` but not via `git help cl`. Defining the help via `git help cl` would require creating man pages to be installed with git. This has been left out for simplicity.
+This section also includes the definition of the command-line help, shown by `git cl help` and `git cl <command> -h`. The man page [docs/man/git-cl.1](https://github.com/BHFock/git-cl/blob/main/docs/man/git-cl.1) is generated from this help by `docs/man/generate.sh` and installed with the PyPI package, so that `git help cl` can show the same text; the test suite checks that it is up to date.
 
 ### Runtime Behaviour
 

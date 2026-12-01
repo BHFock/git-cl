@@ -1,6 +1,6 @@
 # Contributing to git-cl
 
-Thanks for your interest in [git-cl](https://github.com/BHFock/git-cl)! This project is **feature complete**: its scope is settled. Future development focuses on **maintenance, bug fixes, and usability improvements** — which can include small options or commands that round off existing workflows, such as `git cl prune --exit-code` or `git cl move`.
+Thanks for your interest in [git-cl](https://github.com/BHFock/git-cl)! This project is **feature complete**: its scope is settled. Future development focuses on **maintenance, bug fixes, and usability improvements** — which can include small options or commands that round off existing workflows.
 
 **Best way to help:** Report reproducible bugs or improve documentation.
 

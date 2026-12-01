@@ -153,7 +153,7 @@ This section includes the definition of the main functions callable in git-cl. T
 
 This section includes the `main` function which serves as the entry point. It uses [argparse](https://docs.python.org/3/library/argparse.html) to define the user interface for subcommands like add, status, commit, branch, etc.
 
-This section also includes the definition of the command line help. Defining the help via `argparse` means that the main help command is available via `git cl help` but not via `git help cl`. Defining the help via `git help cl` would require creating man pages to be installed with git. This has been left out for simplicity.
+This section also includes the definition of the command-line help, shown by `git cl help` and `git cl <command> -h`. The man page [docs/man/git-cl.1](https://github.com/BHFock/git-cl/blob/main/docs/man/git-cl.1) is generated from this help by `docs/man/generate.sh` and installed with the PyPI package, so that `git help cl` can show the same text; the test suite checks that it is up to date.
 
 ### Runtime Behaviour
 
@@ -172,6 +172,7 @@ This section also includes the definition of the command line help. Defining the
 * **Opt-in result codes** — `git cl prune --exit-code` follows `git diff --exit-code`: `0` if there are no stale entries, `1` if there are, and `2` on error. Errors that would normally exit with `1` are mapped to `2` in `cl_prune()`, so that a script can tell "stale entries found" apart from a failure.
 * **Partial failure is failure** — commands that take several names or paths (`add`, `remove`, `delete`, `diff`, `checkout`) still handle the valid ones, but exit with `1` if any of them was rejected, as `rm` does for a missing file. Commands that change Git state across several changelists (`stage`, `unstage`, `commit`) change nothing at all if one name is missing.
 * **Streams** — regular output goes to `stdout`. Errors, warnings and the hints that belong to them go to `stderr` via `clutil_print_error()`. Warnings alone do not change the exit code.
+* **Text output is for people** — the wording of messages and the layout of `git cl status` may change in any release. Scripts and integrations should rely only on exit codes and on the metadata files (see [Metadata Compatibility](#metadata-compatibility)).
 
 A few helpers terminate execution immediately on fatal errors, such as running outside a Git repository, using [sys.exit()](https://docs.python.org/3/library/sys.html#sys.exit), ensuring no partial metadata changes are written.
 

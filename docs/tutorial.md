@@ -83,7 +83,7 @@ Make sure `~/bin` is in your `$PATH`. You can add this line to your shell config
 export PATH="$HOME/bin:$PATH"
 ```
 
-This downloads the current state of `main`, which can include changes that are not released yet. For a released version, replace `main` in the URL with a tag from the [releases page](https://github.com/BHFock/git-cl/releases), for example `1.9.1`. Installing from PyPI always gives you the latest release.
+This downloads the current state of `main`, which can include changes that are not released yet. For a released version, replace `main` in the URL with a tag from the [releases page](https://github.com/BHFock/git-cl/releases). Installing from PyPI always gives you the latest release.
 
 ### Method 3: Clone the repository
 
@@ -102,7 +102,11 @@ export PATH="$HOME/opt/git-cl:$PATH"
 
 You can add this line to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to make it permanent.
 
-The clone is on `main`. To use a released version instead, check out its tag, for example `git -C ~/opt/git-cl checkout 1.9.1`.
+The clone is on `main`. To use the latest release instead, check out its tag:
+
+```
+git -C ~/opt/git-cl checkout "$(git -C ~/opt/git-cl describe --tags --abbrev=0)"
+```
 
 
 ### Verify Installation
@@ -939,7 +943,7 @@ Run:
 git cl --version
 ```
 
-This prints the installed version, for example `git-cl 1.2.0`. [git cl help](#29-getting-help-from-the-command-line) shows it as well. It is useful when [reporting a bug](https://github.com/BHFock/git-cl/issues/new?template=bug_report.md) or checking whether you have the [latest version](https://raw.githubusercontent.com/BHFock/git-cl/main/git-cl).
+This prints `git-cl` followed by the installed version number. [git cl help](#29-getting-help-from-the-command-line) shows it as well. It is useful when [reporting a bug](https://github.com/BHFock/git-cl/issues/new?template=bug_report.md) or checking whether you have the [latest release](https://github.com/BHFock/git-cl/releases/latest).
 
 [↑ Back to top](#git-cl-a-git-subcommand-for-changelist-management)
 

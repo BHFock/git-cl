@@ -4969,6 +4969,13 @@ def build_parser() -> argparse.ArgumentParser:
         version=f'git-cl {__version__}',
         help=argparse.SUPPRESS)
 
+    # Like 'git cl help'. 'git cl --help' is answered by Git itself, which
+    # shows the man page; '-h' reaches git-cl.
+    parser.add_argument(
+        '-h', '--help',
+        action='help',
+        help=argparse.SUPPRESS)
+
     subparsers = parser.add_subparsers(dest='command', title='Commands',
                                        prog='git cl', metavar='<command>')
 

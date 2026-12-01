@@ -467,6 +467,8 @@ You can explore all available commands directly from your terminal:
 git cl help
 ```
 
+`git cl -h` shows the same.
+
 To see help for a specific command — including its available options — add `-h` after the command name:
 
 ```

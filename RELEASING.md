@@ -9,7 +9,7 @@ with [Trusted Publishing](https://docs.pypi.org/trusted-publishers/): pushing a
 tag builds and checks the package, and the upload to PyPI waits until a
 maintainer approves it in GitHub. No PyPI token is stored anywhere, and PyPI
 shows an attestation that each package was built from this repository.
-Releases are tagged without a `v` prefix (e.g. `1.2.0`).
+Releases are tagged without a `v` prefix (`X.Y.Z`, not `vX.Y.Z`).
 
 > **Setup:** the workflow relies on two settings outside this repository. On
 > PyPI, `git-changelists` lists the workflow `release.yml` of `BHFock/git-cl`
@@ -18,32 +18,45 @@ Releases are tagged without a `v` prefix (e.g. `1.2.0`).
 > reviewer and accepts version tags only (`*.*.*`). If either setting is
 > changed, the upload fails or no longer waits for approval.
 
-## 1. Bump the version
+## 1. Set the version
 
-The version number is recorded in three places and **all three must match**:
-
-- `setup.cfg`
-- `git-cl` (the `__version__` string)
-- `CITATION.cff`
-
-In `CITATION.cff`, also update the `date-released:` field to today's date — it
-is tied to the version and will otherwise carry the previous release's date.
-
-The release workflow checks that all three match the tag and stops before the
-upload if they do not.
-
-Then regenerate the man page, so that its footer shows the new version, and
-include it in the version commit:
+The version number is recorded in four files, and they must all match:
+`setup.cfg`, `git-cl` (the `__version__` string), `CITATION.cff` (together
+with `date-released:`) and the header of the man page `docs/man/git-cl.1`.
+[`tools/set-version.sh`](tools/set-version.sh) sets all of them and
+regenerates the man page:
 
 ```bash
-docs/man/generate.sh
+V=X.Y.Z                      # the new version, without a v prefix
+tools/set-version.sh "$V"
 ```
 
-Commit the version bump and push it to `main` before tagging, so that
-`main` and the release tag carry the same version:
+The commands in the following steps use `$V`, so run them in the same shell.
+
+> **Check the release date.** The script takes `date-released:` from the
+> system clock and prints it. It stops if that date is earlier than the last
+> commit or lies in the year after next or later, but a clock that is off by
+> days or months goes through unnoticed. If the date is wrong, or the script
+> stops after a long pause without commits, give the date yourself:
+> `tools/set-version.sh "$V" YYYY-MM-DD`. A date given this way is not
+> compared with the last commit. The test suite also fails if
+> `date-released:` lies in the future, so CI catches a clock that runs ahead
+> before you tag.
+
+Do not write the new version anywhere else. `tests/test_version.py` fails if
+the current version appears in any other file. Documentation that needs a
+version should show how to find it, for example with
+`git describe --tags --abbrev=0`, or name a fixed past release.
+
+The release workflow also checks that `setup.cfg`, `git-cl` and
+`CITATION.cff` match the tag, and stops before the upload if they do not.
+
+Review the changes, then commit the version and push it to `main` before
+tagging, so that `main` and the release tag carry the same version:
 
 ```bash
-git commit -am "Set version 1.2.0"
+git diff
+git commit -am "Set version $V"
 git push origin main
 ```
 
@@ -84,8 +97,8 @@ workflow; optional otherwise.
 Create an annotated tag matching the new version (no `v` prefix), then push it:
 
 ```bash
-git tag -a 1.2.0 -m "Release 1.2.0"
-git push origin 1.2.0
+git tag -a "$V" -m "Release $V"
+git push origin "$V"
 ```
 
 The push starts the release workflow. It checks the version numbers, builds
@@ -94,8 +107,8 @@ then waits for approval (step 4).
 
 A tag is recoverable until the upload is approved. If the workflow fails or
 you spot a mistake, reject the deployment (or let the workflow fail), delete
-the tag locally (`git tag -d 1.2.0`) and on the remote
-(`git push origin :refs/tags/1.2.0`), fix the problem, and re-tag.
+the tag locally (`git tag -d "$V"`) and on the remote
+(`git push origin ":refs/tags/$V"`), fix the problem, and re-tag.
 
 ## 4. Approve the upload to PyPI
 
@@ -117,7 +130,7 @@ short propagation delay, install it into a throwaway Conda environment:
 ```bash
 conda create -n gitcl-test python=3.12 -y
 conda activate gitcl-test
-pip install --no-cache-dir git-changelists==<version>
+pip install --no-cache-dir "git-changelists==$V"
 git cl --version          # should print the version you just released
 man -w git-cl             # should point into the gitcl-test environment
 git help cl               # should show the man page
@@ -135,7 +148,7 @@ to the directories in `PATH`. Run `MANPATH=:$MANPATH man -w git-cl` to check.
 
 ## 6. Create the GitHub release
 
-In the web UI: **[Releases](https://github.com/BHFock/git-cl/releases) → Draft a new release →** choose the existing `1.2.0`
+In the web UI: **[Releases](https://github.com/BHFock/git-cl/releases) → Draft a new release →** choose the existing `X.Y.Z`
 tag → **Generate release notes**, then rewrite them before publishing. No
 manual file uploads needed: PyPI is the download source for the package, and
 the lesson slides are attached automatically (see below).
@@ -168,21 +181,22 @@ workflow from `main` and the slides from the tag, and replaces an attached PDF.
 ## Quick reference
 
 ```bash
-# 1. Bump version in setup.cfg, git-cl, CITATION.cff (all must match)
-#    Also update date-released: in CITATION.cff
-#    Regenerate the man page: docs/man/generate.sh
-git commit -am "Set version 1.2.0" && git push origin main
+# 1. Set the version (check the date it prints)
+V=X.Y.Z
+tools/set-version.sh "$V"
+git diff
+git commit -am "Set version $V" && git push origin main
 # 2. Pre-release
 git checkout main && git pull && git status
 ./tests/run_tests.py
 # 3. Tag (starts the release workflow)
-git tag -a 1.2.0 -m "Release 1.2.0"
-git push origin 1.2.0
+git tag -a "$V" -m "Release $V"
+git push origin "$V"
 # 4. Approve the upload: Actions → Release → Review deployments → pypi
 # 5. Verify in a throwaway Conda environment
 conda create -n gitcl-test python=3.12 -y
 conda activate gitcl-test
-pip install git-changelists && git cl --version && man -w git-cl
+pip install --no-cache-dir "git-changelists==$V" && git cl --version && man -w git-cl
 conda deactivate
 conda env remove -n gitcl-test -y
 # 6. Create GitHub release in web UI (choose tag, Generate release notes, publish)

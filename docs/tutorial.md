@@ -263,6 +263,20 @@ If you want to include unassigned files alongside named changelists, use the `--
 git cl st docs --include-no-cl
 ```
 
+#### Filtering by path
+
+To see only the files in one part of the repository, use `--path` with a directory or a file, relative to the current directory:
+
+```
+git cl st --path src/solver
+```
+
+This shows which changed files in `src/solver` are in which changelist, and which are in none yet, so you can check that everything in that area is assigned. From inside a directory, `git cl st --path .` shows only that directory. `--path` can be given more than once. It takes plain paths, not patterns such as `*.py`, and `src/solver` does not include `src/solver_old`. The 'Stashed Changelists' section is hidden in this mode.
+
+Together with changelist names, `--path` narrows them further: `git cl st docs --path docs/api` shows only the files of `docs` in `docs/api`. As without `--path`, files in no changelist then appear only with `--include-no-cl`.
+
+Paths after `--`, as in `git status -- src/solver`, are read as changelist names; `git cl status` then points to `--path`.
+
 #### All Git status codes
 
 `git cl status` shows every status code that Git reports, just like `git status`: the common ones such as `[M ]`, `[??]` and `[ D]`, merge conflicts such as `[UU]`, and rarer ones such as a type change (`[ T]`). [Section 6.2](#62-git-status-code-reference) explains them. The `--all` option of earlier versions is still accepted, but no longer needed.
@@ -925,6 +939,7 @@ While any file in the repository has a merge conflict (`[UU]`, `[AA]` and simila
 [git cl status](#22-view-status-by-changelist) shows every file that Git reports a status for, with every status code. A file can still be missing from the output for one of these reasons:
 
 - You passed changelist names, for example `git cl st docs`. Files in no changelist are then hidden unless you add `--include-no-cl`.
+- You used `--path`, which shows only the files in the given directories or files.
 - You used `--no-untracked`, which hides untracked files (`[??]`).
 - The file is ignored by `.gitignore`. Like `git status`, git-cl does not list ignored files.
 - The file has no changes and is in no changelist. Only files in a changelist are shown without changes, as `[  ]`.
@@ -966,7 +981,7 @@ This prints `git-cl` followed by the installed version number. [git cl help](#29
 | Task                            | Command                                                   | Alias         | 
 | ------------------------------- | --------------------------------------------------------- | ------------- |
 | Add files to a changelist       | `git cl add <name> <files...>`                            | `git cl a`    |
-| View grouped status             | `git cl status [<name>...] [--include-no-cl] [--no-untracked] [--no-color]` | `git cl st`, `git cl s` |
+| View grouped status             | `git cl status [<name>...] [--path <path>]... [--include-no-cl] [--no-untracked] [--no-color]` | `git cl st`, `git cl s` |
 | Show diff for changelist(s)     | `git cl diff <name1> [<name2> ...] [--staged \| --both]`  |               |
 | Stage a changelist              | `git cl stage <name>... [--delete]`                       |               |
 | Unstage a changelist            | `git cl unstage <name>... [--delete]`                     |               |

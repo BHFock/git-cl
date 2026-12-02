@@ -150,6 +150,8 @@ def run_tests(repo: TestRepo):
                      "commit offers its options")
     repo.assert_equal(["--dry-run"], complete(root, "git cl prune --d"),
                       "prune offers --dry-run")
+    repo.assert_equal(["--path"], complete(root, "git cl st --pa"),
+                      "status offers --path")
     repo.assert_true("feature-x" in complete(root, "git cl br one --from "),
                      "branch --from offers branch names")
 

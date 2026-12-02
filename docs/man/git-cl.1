@@ -136,7 +136,7 @@ Suppress output (useful in a post\-commit hook)
 Exit with 1 if stale entries were found and 0 if not; errors exit with 2
 
 .SH COMMAND \fI\,'git cl status'\/\fR
-usage: git cl status [\-h] [\-\-include\-no\-cl] [\-\-all] [\-\-no\-untracked] [\-\-no\-color] [CHANGELIST ...]
+usage: git cl status [\-h] [\-\-include\-no\-cl] [\-\-all] [\-\-path PATH] [\-\-no\-untracked] [\-\-no\-color] [CHANGELIST ...]
 
 Show file changes grouped by changelist. Unassigned files appear under 'No Changelist'.
 
@@ -152,6 +152,10 @@ When filtering by changelist names, also show files not assigned to any changeli
 .TP
 \fB\-\-all\fR
 No longer needed: all Git status codes are shown. Accepted for existing scripts
+
+.TP
+\fB\-\-path\fR \fI\,PATH\/\fR
+Show only files in this directory, or this file, relative to the current directory. Can be given more than once
 
 .TP
 \fB\-\-no\-untracked\fR

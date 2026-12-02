@@ -64,7 +64,7 @@ _git_cl ()
 	# Values of options that take one
 	case "$prev" in
 	-m|--message) return ;;
-	-F|--file) return ;;  # file name completion
+	-F|--file|--path) return ;;  # file name completion
 	--from) __gitcomp_nl "$(__git_heads)"; return ;;
 	esac
 	case "$cur" in
@@ -82,7 +82,7 @@ _git_cl ()
 	delete|del)
 		options="--all"; names=active ;;
 	status|s|st)
-		options="--include-no-cl --no-untracked --no-color"; names=active ;;
+		options="--path --include-no-cl --no-untracked --no-color"; names=active ;;
 	diff)
 		options="--staged --both"; names=active ;;
 	stage|unstage)

@@ -260,6 +260,8 @@ Added to 'reference_ok': log_wind_profile.py
 
 At a glance: which file has passed which check.
 
+<p class="more">Paper: <a href="https://github.com/BHFock/git-cl/blob/main/docs/paper.md#42-review-stages">4.2 Review stages as a state machine →</a></p>
+
 ---
 
 <!-- _class: exercise -->

@@ -167,7 +167,7 @@ This amounts to a self-review step embedded in the working directory. Rather tha
 
 ### 4.2 Review Stages
 
-Section 4.1 groups files by *what* they change. The same mechanism can group them by *how far they have got*. Before a change is committed, its files typically pass several checks: the tests pass, the results agree with a reference, the diff has been read. In a standard Git workflow, the progress of each file through these checks exists only in the developer's memory; `git status` reports that a file is modified, not whether it has been checked.
+Section 4.1 groups files by *what* they change. The same mechanism can group them by *how far they have got*. Before a change is committed, its files typically pass several checks: the tests pass, the results match a baseline, the diff has been read. In a standard Git workflow, the progress of each file through these checks exists only in the developer's memory; `git status` reports that a file is modified, not whether it has been checked.
 
 Review stages make this progress explicit. Each stage is a changelist named after the check its files have passed, so progress is tracked per file: a file that has passed a check moves on as a whole. Together the stages form a lightweight state machine:
 
@@ -176,19 +176,27 @@ Review stages make this progress explicit. Each stage is a changelist named afte
 - **The current state** of every file is shown by `git cl status`, which serves as a dashboard of the review.
 - **The final transition** is the commit: `git cl commit` commits only the files that have reached the last stage.
 
-A developer changing a numerical solver might proceed as follows. Both files pass the tests, and the solver's results are then compared with reference values:
+Figure 3 shows such a review at one point in time. Each file is in exactly one state; `git cl add` moves a single file on, while `git cl move` advances `baseline_ok` with both of its files.
+
+<p align="center">
+  <img src="git-cl-review-stages.svg" alt="Review stages as a state machine: modified files move through the changelists tests_pass, baseline_ok and reviewed before the last stage is committed" width="420"/>
+</p>
+
+*Figure 3: Review stages as a state machine — each stage is a changelist named after a check. `git cl add` moves a file to the next stage, `git cl move` advances a whole stage, `git cl status` shows every stage at once, and `git cl commit` commits only the last one.*
+
+A developer changing a numerical model might proceed as follows. Both files pass the tests, and the model's results are then compared with a baseline:
 
 ```
-git cl add tests_pass solver.py test_solver.py
-git cl add reference_ok solver.py
+git cl add tests_pass model.py test_model.py
+git cl add baseline_ok model.py
 ```
 
-`git cl status` now lists `test_solver.py` under `tests_pass` and `solver.py` under `reference_ok`. Once the remaining file has been checked and the diffs have been read, the stage is advanced and committed:
+`git cl status` now lists `test_model.py` under `tests_pass` and `model.py` under `baseline_ok`. Once the remaining file has been checked and the diffs have been read, the stage is advanced and committed:
 
 ```
-git cl add reference_ok test_solver.py
-git cl move reference_ok reviewed
-git cl commit reviewed -m "Speed up the solver"
+git cl add baseline_ok test_model.py
+git cl move baseline_ok reviewed
+git cl commit reviewed -m "Speed up the model"
 ```
 
 The stage names record what has been checked. They may be numbered levels, named checks such as `linted` or `profiled`, or approvals such as `self_review_ok` and `ai_review_ok`. The last records that the file has been reviewed by an AI assistant, a check that fits naturally as a stage of its own alongside the developer's own review.

@@ -117,10 +117,10 @@
   <rect x="70" y="720" width="280" height="70" rx="12" fill="#ecfdf5" stroke="#10b981" filter="url(#shadow)"/>
   <text x="210.0" y="751" text-anchor="middle" class="commit-label">Commit</text>
   <text x="210.0" y="771" text-anchor="middle" class="check">only the last stage</text>
-  <path d="M 354 437 H 359 C 415 437, 415 597, 372 597" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <path d="M 354 437 H 359 C 438.8 437, 438.8 597, 372 597" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3"/>
   <path d="M 372 589 L 356 597 L 372 605 z" fill="#7c3aed"/>
-  <text x="430" y="503.0" class="cmd">git cl move \</text>
-  <text x="444" y="519.0" class="cmd">baseline_ok reviewed</text>
-  <text x="430" y="535.0" class="check">the whole stage</text>
+  <text x="438" y="503.0" class="cmd">git cl move \</text>
+  <text x="452" y="519.0" class="cmd">baseline_ok reviewed</text>
+  <text x="438" y="535.0" class="check">the whole stage</text>
 
 </svg>

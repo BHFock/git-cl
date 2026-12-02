@@ -10,7 +10,7 @@ Covers:
     Relative to the current directory — '.' in a subdirectory, '../docs'
     With changelist names      — both filters apply; No Changelist only
                                  with --include-no-cl
-    Stashed changelists        — the section is hidden with --path
+    Stashed changelists        — shown last, and hidden with --path
     Nothing to show            — a message instead of empty output
     Merge conflicts            — still reported outside the path
     Paths after '--'           — read as changelist names, with a hint
@@ -161,6 +161,9 @@ def run_tests(repo: TestRepo):
     output = repo.run("git cl st")
     repo.assert_in("Stashed Changelists:", output,
                    "stashed section shown without --path")
+    repo.assert_true(output.index("No Changelist:")
+                     < output.index("Stashed Changelists:"),
+                     "stashed section comes last, after No Changelist")
     output = repo.run("git cl st --path src")
     repo.assert_not_in("Stashed Changelists:", output,
                        "stashed section hidden with --path")

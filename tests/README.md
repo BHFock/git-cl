@@ -102,6 +102,7 @@ git cl st
 |---|---|
 | `test_git_states.py` | All common Git status codes (`[ M]`, `[M ]`, `[MM]`, `[A ]`, `[AM]`, `[ D]`, `[D ]`, `[??]`) |
 | `test_subdirectory.py` | Path normalisation from subdirectories, cross-directory add, relative display |
+| `test_status_path.py` | `status --path`: directory boundaries, files, several paths, paths relative to the current directory, together with names and `--include-no-cl`, hint for paths after `--` |
 | `test_ignorecase.py` | Paths typed in another case with `core.ignorecase` true: `add` and `remove` use the spelling Git knows |
 | `test_validation.py` | Invalid names, reserved words, path traversal, missing arguments |
 | `test_edge_cases.py` | Empty states, reassignment, duplicate files, deleted files |

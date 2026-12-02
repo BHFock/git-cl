@@ -3802,9 +3802,10 @@ def cl_status(args: argparse.Namespace) -> bool:
     Displays git status grouped by changelist membership,
     including stashed changelists.
 
-    Shows active changelists first, then a separate "Stashed Changelists" section,
-    then unassigned files. Filtering by changelist names applies only to active
-    changelists unless --include-no-cl is specified.
+    Shows active changelists first, then unassigned files, then a separate
+    "Stashed Changelists" section. Filtering by changelist names applies only
+    to active changelists unless --include-no-cl is specified. --path limits
+    all of them to files in the given directories or files.
     """
     selected_names = set(args.names) if args.names else None
     changelists = clutil_load()
@@ -3814,13 +3815,40 @@ def cl_status(args: argparse.Namespace) -> bool:
         include_untracked=not args.no_untracked)
 
     use_color = clutil_should_use_color(args)
+    # Merge conflicts are reported even if they lie outside --path
+    conflicts = clutil_detect_merge_conflicts(status_map)
+
+    # --path: show only files in these directories or files. The filter
+    # applies to what is displayed; the changelists are not changed.
+    prefixes = None
+    if args.path:
+        prefixes = []
+        for path in args.path:
+            rel = clutil_sanitize_path(path, git_root)
+            if rel is None:
+                clutil_print_error(f"Error: '{path}' is not a path inside "
+                                   "the repository.")
+                return False
+            prefixes.append("" if rel == "." else rel + "/")
+        fold = str.casefold if clutil_ignores_case() else str
+
+        def in_paths(file: str) -> bool:
+            return any((fold(file) + "/").startswith(fold(prefix))
+                       for prefix in prefixes)
+        status_map = {f: c for f, c in status_map.items() if in_paths(f)}
+        changelists = {n: [f for f in files if in_paths(f)]
+                       for n, files in changelists.items()}
 
     for name in sorted(selected_names or []):
         if name not in changelists:
             clutil_print_error(f"Warning: No active changelist '{name}'.")
+            if Path(name).exists():
+                clutil_print_error("         To show the files in "
+                                   f"'{name}', use: git cl status --path "
+                                   f"{shlex.quote(name)}")
 
-    if (selected_names is None and not changelists and not stashes
-            and not status_map and not args.no_untracked):
+    if (selected_names is None and prefixes is None and not changelists
+            and not stashes and not status_map and not args.no_untracked):
         print("No changelists and no changes.")
         return True
 
@@ -3829,23 +3857,28 @@ def cl_status(args: argparse.Namespace) -> bool:
         changelists, selected_names, status_map, git_root, use_color
     )
 
-    # Show stashed changelists section
-    if stashes and (selected_names is None):  # Only show when not filtering
-        if shown_any_active:
-            print()  # Add spacing
-        clutil_show_stashed_changelists(stashes)
-
     # Show unassigned files
+    no_cl_files = []
     if selected_names is None or args.include_no_cl:
         no_cl_files = [file for file in status_map if file not in assigned_files]
         if no_cl_files:
-            if shown_any_active or stashes:
+            if shown_any_active:
                 print()  # Add spacing
             print("No Changelist:")
             for file in sorted(no_cl_files):
                 clutil_print_status_line(
                     clutil_format_file_status(file, status_map, git_root,
                                               use_color))
+
+    if prefixes is not None and not shown_any_active and not no_cl_files:
+        print("No files to show in "
+              + ", ".join(f"'{path}'" for path in args.path) + ".")
+
+    # Show stashed changelists last: they are not in the working directory
+    if stashes and selected_names is None and prefixes is None:
+        if shown_any_active or no_cl_files:
+            print()  # Add spacing
+        clutil_show_stashed_changelists(stashes)
 
     # Advise user about directory entries, which older versions accepted.
     # Changelists contain files only; the entry is left in place.
@@ -3886,7 +3919,6 @@ def cl_status(args: argparse.Namespace) -> bool:
             print("\n".join(notes))
 
     # Advise user if conflicts are present
-    conflicts = clutil_detect_merge_conflicts(status_map)
     if conflicts:
         print()
         print(f"Note: {clutil_plural(len(conflicts), 'file')} with merge "
@@ -5099,6 +5131,11 @@ def build_parser() -> argparse.ArgumentParser:
                                help=("No longer needed: all Git status "
                                      "codes are shown. Accepted for "
                                      "existing scripts"))
+    status_parser.add_argument('--path', action='append', metavar='PATH',
+                               help=("Show only files in this directory, or "
+                                     "this file, relative to the current "
+                                     "directory. Can be given more than "
+                                     "once"))
     status_parser.add_argument('--no-untracked', action='store_true',
                                help='Hide untracked files (??) from output')
     status_parser.add_argument('--no-color', action='store_true',

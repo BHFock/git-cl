@@ -117,6 +117,7 @@ _git-cl () {
       ;;
     (status|s|st)
       _arguments \
+        '*--path[show only files in this directory or file]:path:_files' \
         '--include-no-cl[also show files not in any changelist]' \
         '--no-untracked[hide untracked files]' \
         '--no-color[disable coloured output]' \

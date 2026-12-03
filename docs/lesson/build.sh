@@ -45,7 +45,7 @@ sed -e "s#/git-cl/blob/main/#/git-cl/blob/$ref/#g" \
     -e "s#git-cl · main#git-cl $ref#" \
     lesson.md > "$tmp"
 
-npx --yes @marp-team/marp-cli@4 "$tmp" \
+npx --yes @marp-team/marp-cli@4.5.1 "$tmp" \
     --theme-set git-cl-theme.css \
     --allow-local-files \
     --pdf \

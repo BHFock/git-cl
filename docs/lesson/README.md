@@ -6,9 +6,9 @@ The slides are attached as a PDF to each release from 1.8.0 onwards: see the [la
 
 | File | Purpose |
 |------|---------|
-| `lesson.md` | Slides in [Marp](https://marp.app/) Markdown |
+| [lesson.md](lesson.md) | Slides in [Marp](https://marp.app/) Markdown |
 | `git-cl-theme.css` | Slide theme, using the colours of the diagrams in `docs/` |
-| `setup-exercise.sh` | Builds the practice repository for each exercise (`1`, `2` or `3`) |
+| [setup-exercise.sh](setup-exercise.sh) | Builds the practice repository for each exercise (`1`, `2` or `3`) |
 | `build.sh` | Builds the slides as a PDF |
 
 ## Building the slides

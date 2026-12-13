@@ -17,7 +17,8 @@ git-cl is a minimal Git subcommand that brings changelist support to Git. Organi
 ## Features
 
 ### Workflow  
-- Pre-staging review: group changed files by intent before staging  
+- Pre-staging review: group changed files by intent before staging
+- Track review progress before staging
 - Organise multiple concerns on a single branch 
 - Stage and commit changes by intent  
 - Stash changelists and resume work later  

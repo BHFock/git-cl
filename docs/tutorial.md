@@ -65,6 +65,25 @@ pip install git-changelists
 
 Many Linux distributions and Homebrew protect their Python installation, and pip then stops with the error `externally-managed-environment`. In that case, use pipx, or pip inside a [virtual environment](https://docs.python.org/3/library/venv.html).
 
+#### PowerShell on Windows
+
+With Git for Windows and Python on your `PATH`, you can install git-cl in a virtual environment. Start in a directory where you want to keep the environment, outside your repository:
+
+```powershell
+python -m venv git-cl-venv
+.\git-cl-venv\Scripts\Activate.ps1
+python -m pip install git-changelists
+git cl --version
+```
+
+Activation puts the environment's `Scripts` directory on `PATH` for this session. You can now change to your repository and run `git cl`. In a new PowerShell session, run the activation command again from the directory where you created the environment.
+
+If `git cl add` reports `[WinError 267] The directory name is invalid` in a repository with non-ASCII characters in its path, Python may be reading Git's UTF-8 output using a different encoding. Try enabling Python's UTF-8 mode for the current session and retry the command:
+
+```powershell
+$env:PYTHONUTF8 = '1'
+```
+
 ### Method 2: Download the script
 
 Download the script directly from the [git-cl repository](https://github.com/BHFock/git-cl):
